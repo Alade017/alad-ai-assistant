@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="180" viewBox="0 0 760 180" fill="none">
+  <defs>
+    <linearGradient id="alad-logo-gradient" x1="35" y1="156" x2="132" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1677FF"/>
+      <stop offset="0.56" stop-color="#4D63F4"/>
+      <stop offset="1" stop-color="#A55AE8"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(18 10)">
+    <path d="M80 18C74 18 69.8 20.9 67.2 26L28 112.5C23.2 123 29.8 135 41.1 137.4L84.2 148L73.7 124.8L54.2 119.5L80 70L105.8 119.5L86.3 124.8L75.8 148L118.9 137.4C130.2 135 136.8 123 132 112.5L92.8 26C90.2 20.9 86 18 80 18Z" fill="url(#alad-logo-gradient)"/>
+    <path d="M80 84.5C82.1 94.4 87.6 99.9 97.5 102C87.6 104.1 82.1 109.6 80 119.5C77.9 109.6 72.4 104.1 62.5 102C72.4 99.9 77.9 94.4 80 84.5Z" fill="#BCE6FF"/>
+  </g>
+  <text x="214" y="138" fill="#111827" font-family="Inter,Arial,sans-serif" font-size="112" font-weight="300" letter-spacing="18">ALAD</text>
+  <circle cx="278" cy="138" r="6.5" fill="#1677FF"/>
+  <circle cx="484" cy="138" r="6.5" fill="#8B5CF6"/>
+  <text x="214" y="166" fill="#4F46E5" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="8">YOUR PERSONAL INTELLIGENCE</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="180" viewBox="0 0 760 180" fill="none">
+  <g transform="translate(18 10)" fill="#111827">
+    <path d="M80 18C74 18 69.8 20.9 67.2 26L28 112.5C23.2 123 29.8 135 41.1 137.4L84.2 148L73.7 124.8L54.2 119.5L80 70L105.8 119.5L86.3 124.8L75.8 148L118.9 137.4C130.2 135 136.8 123 132 112.5L92.8 26C90.2 20.9 86 18 80 18Z"/>
+  </g>
+  <g fill="none" stroke="#111827" stroke-width="10.5" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M242 138L278 54L314 138M265 138H342M382 138V54H412M448 138L484 54L520 138M530 138V54H573C598 54 614 69 614 96C614 123 598 138 573 138H530Z"/>
+  </g>
+  <circle cx="278" cy="138" r="6" fill="#111827"/><circle cx="484" cy="138" r="6" fill="#111827"/>
+  <text x="242" y="166" fill="#111827" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="8">YOUR PERSONAL INTELLIGENCE</text>
+</svg>

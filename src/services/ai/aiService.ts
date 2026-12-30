@@ -11,6 +11,9 @@ export class MockAIService implements AIService {
 
   private generateResponse(message: string): string {
     const normalized = message.toLowerCase()
+    if (normalized.includes('simulate ai error') || normalized.includes('test ai error')) {
+      throw new Error('ALAD could not complete the mock response. Please retry.')
+    }
     if (normalized.includes('plan') || normalized.includes('project')) {
       return "Here’s a practical project plan:\n\n1. Define the outcome and success criteria.\n2. Break the work into short, owned milestones.\n3. Schedule a focused review and remove blockers early.\n4. Keep stakeholders updated with one concise status.\n\nI can turn this into tasks or a calendar schedule next."
     }

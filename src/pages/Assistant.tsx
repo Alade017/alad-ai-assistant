@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Archive,
@@ -15,120 +15,201 @@ import {
   Square,
   Trash2,
 } from 'lucide-react'
-import { aiService } from '../services/ai/aiService'
-import type { ChatMessage, Conversation } from '../types/conversation'
+import { conversationManager, type ConversationManagerState } from '../services/conversationManager'
+import { isChatMessage } from '../types/conversation'
 
-const initialConversation: Conversation = {
-  id: '1',
-  title: 'New conversation',
-  updatedAt: 'Just now',
-  messages: [],
+function displayText(value: unknown) {
+  return typeof value === 'string' ? value : ''
 }
 
-const conversationSeed: Conversation[] = [
-  initialConversation,
-  { id: '2', title: 'Quarterly planning', updatedAt: '18 min', messages: [] },
-  { id: '3', title: 'Website launch notes', updatedAt: '2 hr', messages: [] },
-  { id: '4', title: 'Travel itinerary', updatedAt: 'Yesterday', messages: [] },
-]
-
-function formatMessage(content: string) {
-  const parts = content.split(/```(?:\w+)?\n?/) 
+function inlineAssistantText(value: unknown) {
+  const text = displayText(value)
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g)
   return parts.map((part, index) => {
-    if (index % 2 === 1) {
-      return <pre key={index} data-technical="true" className="my-3 overflow-x-auto rounded-xl bg-slate-950 p-4 text-[12px] leading-5 text-slate-100"><code>{part.trim()}</code></pre>
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return <code key={index} className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.85em] text-slate-800">{part.slice(1, -1)}</code>
     }
-    return <span key={index} className="whitespace-pre-wrap">{part}</span>
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>
+    }
+    return <span key={index}>{part}</span>
   })
 }
 
+export function AssistantContent({ content }: { content: unknown }) {
+  const blocks = displayText(content).split(/```([\w]*)\n?/)
+
+  return (
+    <>
+      {blocks.map((block, index) => {
+        if (index % 2 === 1) return null
+
+        const isCode = index > 0 && blocks[index - 1] && index % 2 === 0
+        if (isCode) {
+          return (
+            <pre key={index} data-technical="true" className="my-3 overflow-x-auto rounded-xl bg-slate-950 p-4 text-[12px] leading-5 text-slate-100">
+              <code>{block.trim()}</code>
+            </pre>
+          )
+        }
+
+        return block.split('\n').map((line, lineIndex) => {
+          if (!line) return <br key={`${index}-${lineIndex}`} />
+          if (line.startsWith('# ')) return <h3 key={`${index}-${lineIndex}`} className="mb-2 mt-3 text-base font-bold">{line.slice(2)}</h3>
+          if (line.startsWith('- ')) return <div key={`${index}-${lineIndex}`} className="mb-1 flex gap-2"><span>•</span><span>{inlineAssistantText(line.slice(2))}</span></div>
+          if (/^\d+\. /.test(line)) return <div key={`${index}-${lineIndex}`} className="mb-1 flex gap-2"><span>{line.match(/^\d+\./)?.[0]}</span><span>{inlineAssistantText(line.replace(/^\d+\. /, ''))}</span></div>
+          return <div key={`${index}-${lineIndex}`} className="mb-1">{inlineAssistantText(line)}</div>
+        })
+      })}
+    </>
+  )
+}
+
 export function Assistant() {
-  const [conversations, setConversations] = useState(conversationSeed)
-  const [activeId, setActiveId] = useState(initialConversation.id)
+  const [managerState, setManagerState] = useState<ConversationManagerState>(conversationManager.getSnapshot())
   const [draft, setDraft] = useState('')
-  const [streaming, setStreaming] = useState(false)
   const [model, setModel] = useState('ALAD Intelligence')
   const [search, setSearch] = useState('')
   const [voiceListening, setVoiceListening] = useState(false)
+  const [renameId, setRenameId] = useState<string | null>(null)
+  const [renameValue, setRenameValue] = useState('')
+  const [renameError, setRenameError] = useState<string | null>(null)
+  const [renamePending, setRenamePending] = useState(false)
+  const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [deletePending, setDeletePending] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
 
-  const active = conversations.find((conversation) => conversation.id === activeId) ?? conversations[0]
+  useEffect(() => {
+    const unsubscribe = conversationManager.subscribe(setManagerState)
+    void conversationManager.load()
+    return () => {
+      unsubscribe()
+    }
+  }, [])
 
-  const updateActive = (messages: ChatMessage[]) => {
-    setConversations((current) => current.map((conversation) => conversation.id === activeId ? { ...conversation, messages, updatedAt: 'Just now' } : conversation))
-  }
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [managerState.activeId, managerState.conversations])
+
+  const active = managerState.conversations.find((conversation) => conversation.id === managerState.activeId) ?? null
+  const activeMessages = Array.isArray(active?.messages) ? active.messages.filter((message) => isChatMessage(message)) : []
+  const activeInteraction = active ? managerState.interactionByConversation[active.id] ?? 'idle' : 'idle'
+  const activeError = active ? managerState.errorByConversation[active.id] : null
+  const isGenerating = activeInteraction === 'preparing' || activeInteraction === 'streaming'
+
+  const filteredConversations = managerState.conversations.filter((conversation) =>
+    conversation.title.toLowerCase().includes(search.toLowerCase()),
+  )
 
   const sendMessage = async () => {
-    const text = draft.trim()
-    if (!text || streaming) return
-
-    const userMessage: ChatMessage = { id: crypto.randomUUID(), conversationId: activeId, role: 'user', content: text, status: 'complete', timestamp: 'Now', attachments: [], tools: [], feedback: null }
-    const assistantMessage: ChatMessage = { id: crypto.randomUUID(), conversationId: activeId, role: 'assistant', content: '', status: 'streaming', timestamp: 'Now', attachments: [], tools: [], feedback: null }
-    const nextMessages = [...active.messages, userMessage, assistantMessage]
-    updateActive(nextMessages)
-    setDraft('')
-    setStreaming(true)
-
-    if (active.title === 'New conversation') {
-      setConversations((current) => current.map((conversation) => conversation.id === activeId ? { ...conversation, title: text.slice(0, 32) } : conversation))
-    }
-
-    await aiService.streamMessage(text, active.messages, (chunk) => {
-      setConversations((current) => current.map((conversation) => {
-        if (conversation.id !== activeId) return conversation
-        const messages = conversation.messages.map((message) => message.id === assistantMessage.id ? { ...message, content: message.content + chunk } : message)
-        return { ...conversation, messages }
-      }))
-      window.requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }))
-    })
-    setStreaming(false)
+    if (!active || !draft.trim() || isGenerating) return
+    const text = draft
+    const succeeded = await conversationManager.send(active.id, text)
+    if (succeeded) setDraft('')
   }
 
   const regenerate = async () => {
-    const lastUser = [...active.messages].reverse().find((message) => message.role === 'user')
-    if (!lastUser || streaming) return
-    const withoutLastAssistant = active.messages.filter((message, index) => !(message.role === 'assistant' && index === active.messages.length - 1))
-    const assistantMessage: ChatMessage = { id: crypto.randomUUID(), role: 'assistant', content: '', timestamp: 'Now' }
-    updateActive([...withoutLastAssistant, assistantMessage])
-    setStreaming(true)
-    await aiService.streamMessage(lastUser.content, withoutLastAssistant, (chunk) => {
-      setConversations((current) => current.map((conversation) => conversation.id === activeId ? {
-        ...conversation,
-        messages: conversation.messages.map((message) => message.id === assistantMessage.id ? { ...message, content: message.content + chunk } : message),
-      } : conversation))
-    })
-    setStreaming(false)
+    if (!active) return
+    await conversationManager.retry(active.id)
   }
 
-  const newConversation = () => {
-    const conversation: Conversation = { id: crypto.randomUUID(), title: 'New conversation', updatedAt: 'Just now', messages: [] }
-    setConversations((current) => [conversation, ...current])
-    setActiveId(conversation.id)
+  const beginRename = (id: string, title: string) => {
+    setRenameId(id)
+    setRenameValue(title)
+    setRenameError(null)
   }
 
-  const deleteConversation = (id: string) => {
-    const remaining = conversations.filter((conversation) => conversation.id !== id)
-    setConversations(remaining)
-    if (activeId === id) setActiveId(remaining[0]?.id ?? '')
+  const confirmRename = async () => {
+    if (!renameId) return
+    setRenamePending(true)
+    try {
+      const renamed = await conversationManager.rename(renameId, renameValue)
+      if (renamed) {
+        setRenameId(null)
+        setRenameError(null)
+      } else {
+        setRenameError('The conversation could not be renamed. Your changes are still available.')
+      }
+    } catch (error) {
+      setRenameError(error instanceof Error ? error.message : 'The conversation could not be renamed.')
+    } finally {
+      setRenamePending(false)
+    }
   }
 
-  const filteredConversations = conversations.filter((conversation) => conversation.title.toLowerCase().includes(search.toLowerCase()))
+  const confirmDelete = async () => {
+    if (!deleteId) return
+    setDeletePending(true)
+    try {
+      const deleted = await conversationManager.delete(deleteId)
+      if (deleted) {
+        setDeleteId(null)
+        setDeleteError(null)
+      } else {
+        setDeleteError('The conversation could not be deleted. It is still available.')
+      }
+    } finally {
+      setDeletePending(false)
+    }
+  }
 
   return (
     <div className="flex h-[calc(100vh-64px)] overflow-hidden bg-white">
       <aside className="hidden w-[244px] shrink-0 border-r border-slate-200 bg-slate-50/60 md:flex md:flex-col">
         <div className="p-3">
-          <button type="button" onClick={newConversation} className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 hover:ring-blue-200"><Plus size={16} /> New chat</button>
-          <div className="mt-3 flex h-9 items-center gap-2 rounded-lg px-2 text-slate-400"><Search size={14} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search conversations" className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-slate-400" /></div>
+          <button
+            type="button"
+            onClick={() => void conversationManager.create()}
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 hover:ring-blue-200"
+          >
+            <Plus size={16} /> New chat
+          </button>
+          <div className="mt-3 flex h-9 items-center gap-2 rounded-lg px-2 text-slate-400">
+            <Search size={14} />
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search conversations"
+              className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-slate-400"
+            />
+          </div>
         </div>
+
         <div className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
           {filteredConversations.map((conversation) => (
-            <div key={conversation.id} className={`group flex items-center rounded-xl ${activeId === conversation.id ? 'bg-white shadow-sm ring-1 ring-slate-200' : 'hover:bg-white/70'}`}>
-              <button type="button" onClick={() => setActiveId(conversation.id)} className="min-w-0 flex-1 px-3 py-2.5 text-left">
+            <div
+              key={conversation.id}
+              className={`group flex items-center rounded-xl ${managerState.activeId === conversation.id ? 'bg-white shadow-sm ring-1 ring-slate-200' : 'hover:bg-white/70'}`}
+            >
+              <button
+                type="button"
+                onClick={() => conversationManager.open(conversation.id)}
+                className="min-w-0 flex-1 px-3 py-2.5 text-left"
+              >
                 <span className="block truncate text-xs font-semibold text-slate-700">{conversation.title}</span>
-                <span className="mt-0.5 block text-[10px] text-slate-400">{conversation.updatedAt}</span>
+                <span className="mt-0.5 block text-[10px] text-slate-400">
+                  {conversation.messages.length === 0 ? 'Empty conversation' : `${conversation.messages.length} messages`}
+                </span>
               </button>
-              {conversations.length > 1 && <button type="button" onClick={() => deleteConversation(conversation.id)} className="mr-2 hidden h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-red-500 group-hover:grid" aria-label={`Delete ${conversation.title}`}><Trash2 size={13} /></button>}
+              <button
+                type="button"
+                onClick={() => beginRename(conversation.id, conversation.title)}
+                className="mr-1 hidden h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-blue-600 group-hover:grid"
+                aria-label={`Rename ${conversation.title}`}
+              >
+                <ChevronDown size={13} />
+              </button>
+              {managerState.conversations.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => { setDeleteError(null); setDeleteId(conversation.id) }}
+                  className="mr-2 hidden h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-red-500 group-hover:grid"
+                  aria-label={`Delete ${conversation.title}`}
+                >
+                  <Trash2 size={13} />
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -136,11 +217,22 @@ export function Assistant() {
 
       <section className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-4 sm:px-6">
-          <button type="button" onClick={() => setModel(model === 'ALAD Intelligence' ? 'ALAD Fast' : 'ALAD Intelligence')} className="flex items-center gap-2 text-sm font-semibold text-slate-800">{model}<ChevronDown size={14} className="text-slate-400" /></button>
-          <div className="flex items-center gap-1"><button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-50" aria-label="Archive conversation"><Archive size={16} /></button><button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-50" aria-label="Conversation menu"><MoreHorizontal size={17} /></button></div>
+          <button
+            type="button"
+            onClick={() => setModel(model === 'ALAD Intelligence' ? 'ALAD Fast' : 'ALAD Intelligence')}
+            className="flex items-center gap-2 text-sm font-semibold text-slate-800"
+          >
+            {model}<ChevronDown size={14} className="text-slate-400" />
+          </button>
+          <div className="flex items-center gap-1">
+            <button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-50" aria-label="Archive conversation"><Archive size={16} /></button>
+            <button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-50" aria-label="Conversation menu"><MoreHorizontal size={17} /></button>
+          </div>
         </header>
 
-        {active.messages.length === 0 ? (
+        {!active ? (
+          <div className="grid flex-1 place-items-center px-5"><button type="button" onClick={() => void conversationManager.create()} className="flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white"><Plus size={16} /> Start a conversation</button></div>
+        ) : activeMessages.length === 0 ? (
           <div className="flex flex-1 items-center justify-center px-5 pb-16">
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-xl text-center">
               <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-lg shadow-blue-100"><Sparkles size={21} /></span>
@@ -148,7 +240,7 @@ export function Assistant() {
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950">How can I help you today?</h2>
               <p className="mt-2 text-sm text-slate-500">Turn ideas into clear plans, decisions, and next steps.</p>
               <div className="mt-7 grid gap-2 text-left sm:grid-cols-2">
-                {['Create a focused weekly plan', 'Review my project priorities', 'Draft a clear project brief', 'Explain a piece of code'].map((prompt) => (
+                {['Create a focused weekly plan', 'Review my project priorities', 'Draft a clear project brief', 'Explain a piece of code', 'Simulate AI error'].map((prompt) => (
                   <button key={prompt} type="button" onClick={() => setDraft(prompt)} className="rounded-xl border border-slate-200 bg-white p-3 text-xs font-medium text-slate-600 transition hover:border-blue-200 hover:bg-blue-50/50">{prompt}</button>
                 ))}
               </div>
@@ -158,16 +250,21 @@ export function Assistant() {
           <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
             <div className="mx-auto max-w-3xl space-y-6">
               <AnimatePresence initial={false}>
-                {active.messages.map((message) => (
+                {activeMessages.map((message) => (
                   <motion.div key={message.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                     <div className={`group max-w-[88%] ${message.role === 'user' ? '' : 'w-full'}`}>
-                      {message.role === 'assistant' && <p className="mb-2 flex items-center gap-2 text-[11px] font-semibold text-slate-500"><Sparkles size={13} className="text-blue-600" /> ALAD <span className="font-normal text-slate-400">· {message.timestamp}</span></p>}
+                      {message.role === 'assistant' && (
+                        <p className="mb-2 flex items-center gap-2 text-[11px] font-semibold text-slate-500">
+                          <Sparkles size={13} className="text-blue-600" /> ALAD
+                          <span className="font-normal text-slate-400">· {message.timestamp}</span>
+                        </p>
+                      )}
                       <div className={`text-sm leading-6 ${message.role === 'user' ? 'rounded-2xl rounded-br-md bg-slate-900 px-4 py-3 text-white' : 'text-slate-700'}`}>
-                        {formatMessage(message.content)}
-                        {message.role === 'assistant' && streaming && message === active.messages[active.messages.length - 1] && <span className="ml-1 inline-block h-4 w-1 animate-pulse rounded-full bg-blue-600 align-middle" />}
+                        {message.role === 'assistant' ? <AssistantContent content={message.content} /> : <span className="whitespace-pre-wrap">{message.content}</span>}
+                        {message.status === 'streaming' && message.role === 'assistant' && <span className="ml-1 inline-block h-4 w-1 animate-pulse rounded-full bg-blue-600 align-middle" />}
                       </div>
                       {message.role === 'user' && <p className="mt-1.5 text-right text-[10px] text-slate-400">{message.timestamp}</p>}
-                      {message.role === 'assistant' && message.content && (
+                      {message.role === 'assistant' && message.status === 'complete' && message.content && (
                         <div className="mt-2 flex items-center gap-1 text-slate-400">
                           <button type="button" onClick={() => void navigator.clipboard?.writeText(message.content)} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-slate-100" aria-label="Copy response"><Copy size={13} /></button>
                           <button type="button" onClick={() => void regenerate()} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-slate-100" aria-label="Regenerate response"><RefreshCw size={13} /></button>
@@ -177,6 +274,17 @@ export function Assistant() {
                   </motion.div>
                 ))}
               </AnimatePresence>
+
+              {activeInteraction === 'failed' && activeError && (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  <p>{activeError}</p>
+                  <button type="button" onClick={() => void regenerate()} className="mt-2 flex h-8 items-center gap-2 rounded-lg bg-white px-3 text-xs font-semibold text-red-700 ring-1 ring-red-200"><RefreshCw size={13} /> Retry</button>
+                </div>
+              )}
+
+              {activeInteraction === 'cancelled' && (
+                <p className="text-xs text-slate-400">Response cancelled.</p>
+              )}
               <div ref={bottomRef} />
             </div>
           </div>
@@ -188,20 +296,60 @@ export function Assistant() {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void sendMessage() }
+                if (event.key === 'Enter' && !event.shiftKey) {
+                  event.preventDefault()
+                  void sendMessage()
+                }
               }}
               rows={2}
               placeholder="Message ALAD…"
               className="max-h-32 w-full resize-none border-0 bg-transparent px-3 py-2 text-sm outline-none placeholder:text-slate-400"
+              disabled={isGenerating}
             />
             <div className="flex items-center justify-between px-1">
-              <div className="flex items-center gap-1"><button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Attach file"><Paperclip size={16} /></button><button type="button" onClick={() => setVoiceListening((current) => !current)} className={`grid h-8 w-8 place-items-center rounded-lg ${voiceListening ? 'bg-red-50 text-red-500' : 'text-slate-400 hover:bg-slate-100'}`} aria-label="Toggle voice input"><Mic size={16} /></button>{voiceListening && <span className="text-[10px] font-medium text-red-500">Listening…</span>}</div>
-              <button type="button" onClick={() => void sendMessage()} disabled={!draft.trim() || streaming} className="grid h-8 w-8 place-items-center rounded-lg bg-blue-600 text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400" aria-label="Send message">{streaming ? <Square size={13} fill="currentColor" /> : <Send size={15} />}</button>
+              <div className="flex items-center gap-1">
+                <button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Attach file"><Paperclip size={16} /></button>
+                <button type="button" onClick={() => setVoiceListening((current) => !current)} className={`grid h-8 w-8 place-items-center rounded-lg ${voiceListening ? 'bg-red-50 text-red-500' : 'text-slate-400 hover:bg-slate-100'}`} aria-label="Toggle voice input"><Mic size={16} /></button>
+                {voiceListening && <span className="text-[10px] font-medium text-red-500">Listening…</span>}
+              </div>
+              {isGenerating ? (
+                <button type="button" onClick={() => active && void conversationManager.cancel(active.id)} className="flex h-8 items-center gap-2 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white" aria-label="Stop response"><Square size={12} fill="currentColor" /> Stop</button>
+              ) : (
+                <button type="button" onClick={() => void sendMessage()} disabled={!draft.trim()} className="grid h-8 w-8 place-items-center rounded-lg bg-blue-600 text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400" aria-label="Send message"><Send size={15} /></button>
+              )}
             </div>
           </div>
           <p className="mt-2 text-center text-[10px] text-slate-400">Mock AI demonstration · responses are generated locally</p>
         </div>
       </section>
+
+      {renameId && (
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/25 p-4" role="dialog" aria-modal="true" aria-label="Rename conversation">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+            <h2 className="text-base font-bold text-slate-950">Rename conversation</h2>
+            <input value={renameValue} onChange={(event) => setRenameValue(event.target.value)} className="mt-4 h-10 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-blue-300" />
+            {renameError && <p role="alert" className="mt-2 text-sm text-red-600">{renameError}</p>}
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" disabled={renamePending} onClick={() => { setRenameId(null); setRenameError(null) }} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 disabled:opacity-50">Cancel</button>
+              <button type="button" disabled={renamePending} onClick={() => void confirmRename()} className="h-9 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white disabled:opacity-50">{renamePending ? 'Saving…' : 'Save'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleteId && (
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/25 p-4" role="dialog" aria-modal="true" aria-label="Delete conversation">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+            <h2 className="text-base font-bold text-slate-950">Delete conversation?</h2>
+            <p className="mt-2 text-sm text-slate-500">This removes the conversation and its messages from this browser.</p>
+            {deleteError && <p role="alert" className="mt-2 text-sm text-red-600">{deleteError}</p>}
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" disabled={deletePending} onClick={() => { setDeleteId(null); setDeleteError(null) }} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 disabled:opacity-50">Cancel</button>
+              <button type="button" disabled={deletePending} onClick={() => void confirmDelete()} className="h-9 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white disabled:opacity-50">{deletePending ? 'Deleting…' : 'Delete'}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -4,6 +4,8 @@ import type {
   CalendarEvent,
   FileMetadata,
   Memory,
+  MemoryCategory,
+  NewMemory,
   Note,
   Reminder,
   Task,
@@ -65,9 +67,12 @@ export interface NotesService {
 
 export interface MemoryService {
   getMemories(): Promise<ServiceResult<Memory[]>>
-  createMemory(memory: Omit<Memory, 'id'>): Promise<ServiceResult<Memory>>
+  getMemory(id: string): Promise<ServiceResult<Memory | null>>
+  createMemory(memory: NewMemory): Promise<ServiceResult<Memory>>
   updateMemory(memory: Memory): Promise<ServiceResult<Memory>>
   deleteMemory(id: string): Promise<ServiceResult<string>>
+  searchMemories(query: string): Promise<ServiceResult<Memory[]>>
+  getMemoriesByCategory(category: MemoryCategory): Promise<ServiceResult<Memory[]>>
 }
 
 export interface CalendarService {

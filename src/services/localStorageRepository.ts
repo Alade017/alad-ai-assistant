@@ -1,4 +1,4 @@
-export type StorageReadStatus = 'missing' | 'valid' | 'migrated' | 'corrupt' | 'unavailable'
+export type StorageReadStatus = 'missing' | 'valid' | 'migrated' | 'migration-required' | 'corrupt' | 'unavailable'
 
 export interface StorageReadResult<T> {
   status: StorageReadStatus
@@ -16,8 +16,9 @@ export interface StorageReadOptions<T> {
   fallback: T
   expectedVersion: number
   migrate?: (value: T, fromVersion: number) => T | null
-  validate?: (value: unknown) => value is T
+  validate?: (value: unknown) => boolean
   isLegacy?: (value: unknown) => boolean
+  deferMigrationWrite?: boolean
 }
 
 export interface Repository<T> {
@@ -71,6 +72,10 @@ export class LocalStorageRepository<T> implements Repository<T> {
         return { status: 'corrupt', value: options.fallback, corruptBackupKey }
       }
 
+      if (options.deferMigrationWrite) {
+        return { status: 'migration-required', value: migrated }
+      }
+
       if (!this.write(migrated, options.expectedVersion)) {
         return { status: 'unavailable', value: options.fallback }
       }
@@ -91,6 +96,10 @@ export class LocalStorageRepository<T> implements Repository<T> {
       if (migrated === null || (options.validate && !options.validate(migrated))) {
         const corruptBackupKey = this.preserveCorruptRecord(raw)
         return { status: 'corrupt', value: options.fallback, corruptBackupKey }
+      }
+
+      if (options.deferMigrationWrite) {
+        return { status: 'migration-required', value: migrated }
       }
 
       if (!this.write(migrated, options.expectedVersion)) {
@@ -129,6 +138,10 @@ export class LocalStorageRepository<T> implements Repository<T> {
     if (migrated === null || (options.validate && !options.validate(migrated))) {
       const corruptBackupKey = this.preserveCorruptRecord(raw)
       return { status: 'corrupt', value: options.fallback, corruptBackupKey }
+    }
+
+    if (options.deferMigrationWrite) {
+      return { status: 'migration-required', value: migrated }
     }
 
     if (!this.write(migrated, options.expectedVersion)) {

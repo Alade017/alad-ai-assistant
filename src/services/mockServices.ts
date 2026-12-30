@@ -1,9 +1,11 @@
-import type { Memory, Note, Reminder, Task } from '../types/domain'
+import type { Memory, MemorySource, NewMemory, Note, Reminder, Task } from '../types/domain'
+import { isMemory, isMemoryArray, isMemoryCategory } from '../types/domain'
 import type { MemoryService, NotesService, ReminderService, TaskService } from './interfaces'
 import { LocalStorageRepository } from './localStorageRepository'
 import { failure, success } from './result'
 
 const STORAGE_VERSION = 1
+const MEMORY_STORAGE_VERSION = 2
 
 const seedTasks: Task[] = [
   { id: 'task-1', title: 'Review Q4 planning brief', category: 'Work', priority: 'High', dueDate: 'Today', completed: false },
@@ -12,13 +14,12 @@ const seedTasks: Task[] = [
 const taskRepository = new LocalStorageRepository<Task[]>('alad.user.records.tasks')
 const reminderRepository = new LocalStorageRepository<Reminder[]>('alad.user.records.reminders')
 const noteRepository = new LocalStorageRepository<Note[]>('alad.user.records.notes')
+// localStorage read-modify-write is not transactional across tabs; concurrent edits can overwrite each other.
 const memoryRepository = new LocalStorageRepository<Memory[]>('alad.user.records.memory')
 
 const isTaskArray = (value: unknown): value is Task[] => Array.isArray(value) && value.every((item) => typeof item === 'object' && item !== null && typeof (item as Task).id === 'string' && typeof (item as Task).title === 'string')
 const isReminderArray = (value: unknown): value is Reminder[] => Array.isArray(value) && value.every((item) => typeof item === 'object' && item !== null && typeof (item as Reminder).id === 'string' && typeof (item as Reminder).title === 'string')
 const isNoteArray = (value: unknown): value is Note[] => Array.isArray(value) && value.every((item) => typeof item === 'object' && item !== null && typeof (item as Note).id === 'string' && typeof (item as Note).title === 'string')
-const isMemoryArray = (value: unknown): value is Memory[] => Array.isArray(value) && value.every((item) => typeof item === 'object' && item !== null && typeof (item as Memory).id === 'string' && typeof (item as Memory).title === 'string' && typeof (item as Memory).content === 'string')
-
 function storageWriteFailure<T>() {
   return failure<T>('STORAGE_UNAVAILABLE', 'Browser storage could not persist this change.', false)
 }
@@ -77,13 +78,173 @@ export const mockNotesService: NotesService = {
   async deleteNote(id) { const data = readNoteData(); return noteRepository.write(data.filter((item) => item.id !== id), STORAGE_VERSION) ? success(id) : storageWriteFailure<string>() },
 }
 
-function readMemoryData(): Memory[] {
-  return memoryRepository.readDetailed({ fallback: [], expectedVersion: STORAGE_VERSION, validate: isMemoryArray, migrate: (value, fromVersion) => fromVersion <= 0 && isMemoryArray(value) ? value : null }).value
+const validMemorySources: MemorySource[] = ['User', 'Assistant', 'Imported']
+
+function isLegacyMemoryArray(value: unknown): value is Array<Record<string, unknown>> {
+  return Array.isArray(value) && value.every((item) => {
+    if (typeof item !== 'object' || item === null) return false
+    const record = item as Record<string, unknown>
+    return typeof record.id === 'string'
+      && typeof record.title === 'string'
+      && typeof record.content === 'string'
+  })
+}
+
+function migrateMemoryRecords(value: unknown): Memory[] | null {
+  if (!isLegacyMemoryArray(value)) return null
+  const memoriesById = new Map<string, Memory>()
+  const migrationTimestamp = new Date().toISOString()
+
+  for (const record of value) {
+    if (typeof record.id !== 'string' || typeof record.title !== 'string' || typeof record.content !== 'string') return null
+    if (!record.id.trim() || !record.title.trim() || !record.content.trim()) return null
+    if (record.category !== undefined && !isMemoryCategory(record.category)) return null
+    if (record.source !== undefined && !validMemorySources.includes(record.source as MemorySource)) return null
+    if (record.sourceReference !== undefined && typeof record.sourceReference !== 'string') return null
+
+    const createdAt = typeof record.createdAt === 'string' && Number.isFinite(Date.parse(record.createdAt))
+      ? record.createdAt
+      : typeof record.updatedAt === 'string' && Number.isFinite(Date.parse(record.updatedAt))
+        ? record.updatedAt
+        : migrationTimestamp
+    const updatedAt = typeof record.updatedAt === 'string' && Number.isFinite(Date.parse(record.updatedAt))
+      ? record.updatedAt
+      : createdAt
+    const memory: Memory = {
+      id: record.id,
+      title: record.title,
+      content: record.content,
+      category: isMemoryCategory(record.category) ? record.category : 'General knowledge',
+      source: validMemorySources.includes(record.source as MemorySource) ? record.source as MemorySource : 'Imported',
+      ...(typeof record.sourceReference === 'string' ? { sourceReference: record.sourceReference } : {}),
+      createdAt,
+      updatedAt,
+    }
+    const previous = memoriesById.get(memory.id)
+    if (previous && JSON.stringify(previous) !== JSON.stringify(memory)) return null
+    if (!previous) memoriesById.set(memory.id, memory)
+  }
+
+  const migrated = [...memoriesById.values()]
+  return isMemoryArray(migrated) ? migrated : null
+}
+
+function readMemoryData(): import('./result').ServiceResult<Memory[]> {
+  const result = memoryRepository.readDetailed({
+    fallback: [],
+    expectedVersion: MEMORY_STORAGE_VERSION,
+    validate: isLegacyMemoryArray,
+    migrate: (value, fromVersion) => fromVersion <= 1 ? migrateMemoryRecords(value) : null,
+    deferMigrationWrite: true,
+  })
+
+  if (result.status === 'unavailable') return failure('STORAGE_UNAVAILABLE', 'Browser storage is unavailable.', true)
+  if (result.status === 'corrupt') return failure('CORRUPT_STORAGE', 'Memory data could not be read safely. The original data was preserved for recovery.', false)
+  if (result.status === 'missing') return success([])
+
+  if (result.status === 'migration-required') {
+    const memories = result.value as Memory[]
+    if (!memoryRepository.write(memories, MEMORY_STORAGE_VERSION)) {
+      return failure('STORAGE_UNAVAILABLE', 'Memory data could not be migrated because browser storage is unavailable.', true)
+    }
+    return success(memories)
+  }
+
+  if (result.status === 'valid' || result.status === 'migrated') {
+    if (isMemoryArray(result.value)) {
+      return success(result.value)
+    } else {
+      memoryRepository.readDetailed({ fallback: [], expectedVersion: MEMORY_STORAGE_VERSION, validate: isMemoryArray })
+      return failure('CORRUPT_STORAGE', 'Memory data could not be read safely. The original data was preserved for recovery.', false)
+    }
+  }
+
+  const memories = migrateMemoryRecords(result.value)
+  if (!memories) {
+    memoryRepository.readDetailed({ fallback: [], expectedVersion: MEMORY_STORAGE_VERSION, validate: isMemoryArray })
+    return failure('CORRUPT_STORAGE', 'Memory data could not be migrated safely. The original data was preserved for recovery.', false)
+  }
+  if (!memoryRepository.write(memories, MEMORY_STORAGE_VERSION)) return failure('STORAGE_UNAVAILABLE', 'Memory data could not be migrated because browser storage is unavailable.', true)
+  return success(memories)
+}
+
+function validateNewMemory(memory: NewMemory) {
+  return typeof memory.title === 'string'
+    && memory.title.trim().length > 0
+    && typeof memory.content === 'string'
+    && memory.content.trim().length > 0
+    && isMemoryCategory(memory.category)
+    && validMemorySources.includes(memory.source)
+    && (memory.sourceReference === undefined || typeof memory.sourceReference === 'string')
+}
+
+function nextMemoryTimestamp(updatedAt?: string) {
+  const previous = updatedAt ? Date.parse(updatedAt) : Number.NaN
+  return new Date(Math.max(Date.now(), Number.isFinite(previous) ? previous + 1 : 0)).toISOString()
 }
 
 export const mockMemoryService: MemoryService = {
-  async getMemories() { return success(readMemoryData()) },
-  async createMemory(memory) { const data = readMemoryData(); const created = { ...memory, id: crypto.randomUUID() }; return memoryRepository.write([created, ...data], STORAGE_VERSION) ? success(created) : storageWriteFailure<Memory>() },
-  async updateMemory(memory) { const data = readMemoryData(); return memoryRepository.write(data.map((item) => item.id === memory.id ? memory : item), STORAGE_VERSION) ? success(memory) : storageWriteFailure<Memory>() },
-  async deleteMemory(id) { const data = readMemoryData(); return memoryRepository.write(data.filter((item) => item.id !== id), STORAGE_VERSION) ? success(id) : storageWriteFailure<string>() },
+  async getMemories() {
+    const result = readMemoryData()
+    return result.ok ? success([...result.data]) : result
+  },
+  async getMemory(id) {
+    const result = readMemoryData()
+    return result.ok ? success(result.data.find((memory) => memory.id === id) ?? null) : result
+  },
+  async createMemory(memory) {
+    if (!validateNewMemory(memory)) return failure('VALIDATION', 'Memory title, content, category, or source is invalid.', false)
+    const result = readMemoryData()
+    if (!result.ok) return result
+
+    const existingIds = new Set(result.data.map((item) => item.id))
+    let id = crypto.randomUUID()
+    while (existingIds.has(id)) id = crypto.randomUUID()
+    const timestamp = nextMemoryTimestamp()
+    const created: Memory = { ...memory, id, createdAt: timestamp, updatedAt: timestamp }
+    if (!isMemory(created)) return failure('VALIDATION', 'Memory data is invalid.', false)
+    return memoryRepository.write([created, ...result.data], MEMORY_STORAGE_VERSION)
+      ? success(created)
+      : storageWriteFailure<Memory>()
+  },
+  async updateMemory(memory) {
+    if (!isMemory(memory)) return failure('VALIDATION', 'Memory data is invalid.', false)
+    const result = readMemoryData()
+    if (!result.ok) return result
+    const existing = result.data.find((item) => item.id === memory.id)
+    if (!existing) return failure('NOT_FOUND', 'Memory record was not found.', false)
+
+    const updated: Memory = {
+      ...memory,
+      createdAt: existing.createdAt,
+      updatedAt: nextMemoryTimestamp(existing.updatedAt),
+    }
+    const memories = result.data.map((item) => item.id === updated.id ? updated : item)
+    return memoryRepository.write(memories, MEMORY_STORAGE_VERSION)
+      ? success(updated)
+      : storageWriteFailure<Memory>()
+  },
+  async deleteMemory(id) {
+    const result = readMemoryData()
+    if (!result.ok) return result
+    if (!result.data.some((memory) => memory.id === id)) return failure('NOT_FOUND', 'Memory record was not found.', false)
+    const memories = result.data.filter((memory) => memory.id !== id)
+    return memoryRepository.write(memories, MEMORY_STORAGE_VERSION)
+      ? success(id)
+      : storageWriteFailure<string>()
+  },
+  async searchMemories(query) {
+    const result = readMemoryData()
+    if (!result.ok) return result
+    const normalized = query.trim().toLocaleLowerCase()
+    if (!normalized) return success(result.data)
+    return success(result.data.filter((memory) =>
+      `${memory.title} ${memory.content} ${memory.category} ${memory.source}`.toLocaleLowerCase().includes(normalized),
+    ))
+  },
+  async getMemoriesByCategory(category) {
+    if (!isMemoryCategory(category)) return failure('VALIDATION', 'Memory category is invalid.', false)
+    const result = readMemoryData()
+    return result.ok ? success(result.data.filter((memory) => memory.category === category)) : result
+  },
 }

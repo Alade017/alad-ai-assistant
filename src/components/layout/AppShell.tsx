@@ -87,25 +87,30 @@ export function AppShell({ children }: AppShellProps) {
       </div>
 
       <nav className="mt-5 flex-1 space-y-1 overflow-y-auto px-3" aria-label="Primary navigation">
-        {navigationItems.map((item) => {
-          const Icon = item.icon
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === '/dashboard'}
-              className={({ isActive }) =>
-                `flex h-10 items-center rounded-xl text-sm font-medium transition ${
-                  sidebarCollapsed ? 'justify-center' : 'gap-3 px-3'
-                } ${isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`
-              }
-              title={sidebarCollapsed ? item.label : undefined}
-            >
-              <Icon size={18} strokeWidth={1.8} />
-              {!sidebarCollapsed && <span>{item.label}</span>}
-            </NavLink>
-          )
-        })}
+        {['Overview', 'Think', 'Organise', 'Tools', 'Account'].map((group) => (
+          <div key={group} className="space-y-1">
+            {!sidebarCollapsed && <p className="px-3 pb-1 pt-3 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">{group}</p>}
+            {navigationItems.filter((item) => item.group === group).map((item) => {
+              const Icon = item.icon
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.path === '/dashboard'}
+                  className={({ isActive }) =>
+                    `flex h-10 items-center rounded-xl text-sm font-medium transition ${
+                      sidebarCollapsed ? 'justify-center' : 'gap-3 px-3'
+                    } ${isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`
+                  }
+                  title={sidebarCollapsed ? item.label : undefined}
+                >
+                  <Icon size={18} strokeWidth={1.8} />
+                  {!sidebarCollapsed && <span>{item.label}</span>}
+                </NavLink>
+              )
+            })}
+          </div>
+        ))}
 
         {!sidebarCollapsed && (
           <div className="pt-5">

@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+import { LandingPage } from './pages/LandingPage'
 import { Assistant } from './pages/Assistant'
 import { Dashboard } from './pages/Dashboard'
 import { Tasks } from './pages/Tasks'
@@ -13,11 +14,11 @@ import { Settings } from './pages/Settings'
 import { Conversations } from './pages/Conversations'
 import { Memory } from './pages/Memory'
 
-function App() {
+function WorkspaceRoutes() {
   return (
     <AppShell>
       <Routes>
-        <Route path="/" element={<Dashboard />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/assistant" element={<Assistant />} />
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/reminders" element={<Reminders />} />
@@ -31,6 +32,15 @@ function App() {
         <Route path="*" element={<PlaceholderPage />} />
       </Routes>
     </AppShell>
+  )
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/*" element={<WorkspaceRoutes />} />
+    </Routes>
   )
 }
 

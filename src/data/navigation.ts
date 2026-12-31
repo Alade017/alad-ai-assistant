@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 
 export const navigationItems = [
-  { label: 'Dashboard', path: '/', icon: LayoutDashboard },
+  { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { label: 'AI Assistant', path: '/assistant', icon: Sparkles },
   { label: 'Conversations', path: '/conversations', icon: MessagesSquare },
   { label: 'Tasks', path: '/tasks', icon: CheckSquare2 },

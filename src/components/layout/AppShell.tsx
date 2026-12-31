@@ -20,7 +20,7 @@ interface AppShellProps {
 }
 
 const pageTitles: Record<string, string> = {
-  '/': 'Dashboard',
+  '/dashboard': 'Dashboard',
   '/assistant': 'AI Assistant',
   '/conversations': 'Conversations',
   '/tasks': 'Tasks',
@@ -52,7 +52,7 @@ export function AppShell({ children }: AppShellProps) {
         <button
           type="button"
           className="flex items-center gap-2.5 text-left"
-          onClick={() => navigate('/')}
+          onClick={() => navigate('/dashboard')}
           aria-label="Go to dashboard"
         >
           {sidebarCollapsed ? <AladLogo variant="symbol" size={36} /> : <AladLogo variant="full" size={38} />}
@@ -93,7 +93,7 @@ export function AppShell({ children }: AppShellProps) {
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.path === '/'}
+              end={item.path === '/dashboard'}
               className={({ isActive }) =>
                 `flex h-10 items-center rounded-xl text-sm font-medium transition ${
                   sidebarCollapsed ? 'justify-center' : 'gap-3 px-3'

@@ -2,39 +2,37 @@ import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
+  Bell,
   CalendarDays,
   Check,
   CheckCircle2,
   Clock3,
   FileText,
   MessageSquareText,
-  Phone,
   Plus,
-  ReceiptText,
   Sparkles,
-  Users,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { dashboardReminders } from '../data/dashboard'
 import { getGreeting, getProfile } from '../data/profile'
 import { AladSymbol } from '../components/branding/AladLogo'
 import { conversationManager, type ConversationManagerState } from '../services/conversationManager'
 import { services } from '../services/serviceRegistry'
-import type { Task } from '../types/domain'
-
-const reminderIcons = { users: Users, phone: Phone, receipt: ReceiptText }
+import type { Reminder, Task } from '../types/domain'
 
 export function Dashboard() {
   const navigate = useNavigate()
   const [tasks, setTasks] = useState<Task[]>([])
+  const [reminders, setReminders] = useState<Reminder[]>([])
   const [conversationState, setConversationState] = useState<ConversationManagerState>(conversationManager.getSnapshot())
   const [loadingTasks, setLoadingTasks] = useState(true)
+  const [loadingReminders, setLoadingReminders] = useState(true)
   const [taskError, setTaskError] = useState<string | null>(null)
   const profile = getProfile()
   const greeting = getGreeting()
   const today = useMemo(() => new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()), [])
   const completedTasks = tasks.filter((task) => task.completed).length
   const completionPercent = tasks.length ? Math.round((completedTasks / tasks.length) * 100) : 0
+  const upcomingReminders = reminders.filter((reminder) => !reminder.completed).slice(0, 3)
 
   useEffect(() => {
     let active = true
@@ -53,6 +51,15 @@ export function Dashboard() {
       })
       .finally(() => {
         if (active) setLoadingTasks(false)
+      })
+
+    services.reminders.getReminders()
+      .then((result) => {
+        if (!active) return
+        if (result.ok) setReminders(result.data)
+      })
+      .finally(() => {
+        if (active) setLoadingReminders(false)
       })
 
     const unsubscribeConversations = conversationManager.subscribe(setConversationState)
@@ -149,15 +156,19 @@ export function Dashboard() {
               <div className="alad-dashboard-card min-w-0 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                 <div className="flex items-center justify-between"><h3 className="font-bold text-slate-950">Upcoming</h3><CalendarDays size={17} className="text-slate-400" /></div>
                 <div className="mt-4 space-y-2">
-                  {dashboardReminders.map((reminder) => {
-                    const Icon = reminderIcons[reminder.icon as keyof typeof reminderIcons]
-                    return (
-                      <button key={reminder.id} type="button" onClick={() => navigate('/reminders')} className="flex min-w-0 w-full items-center gap-3 rounded-xl px-1.5 py-2 text-left transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-50 text-slate-500"><Icon size={16} /></span>
-                        <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-slate-800">{reminder.title}</span><span className="block text-[11px] text-slate-400">Today · {reminder.time}</span></span>
-                      </button>
-                    )
-                  })}
+                  {loadingReminders ? (
+                    <p className="py-4 text-xs text-slate-400">Loading reminders…</p>
+                  ) : upcomingReminders.length === 0 ? (
+                    <div className="py-3">
+                      <p className="text-sm text-slate-500">No upcoming reminders.</p>
+                      <button type="button" onClick={() => navigate('/reminders')} className="mt-2 text-xs font-semibold text-blue-700 hover:text-blue-800">Add a reminder</button>
+                    </div>
+                  ) : upcomingReminders.map((reminder) => (
+                    <button key={reminder.id} type="button" onClick={() => navigate('/reminders')} className="flex min-w-0 w-full items-center gap-3 rounded-xl px-1.5 py-2 text-left transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-50 text-slate-500"><Bell size={16} /></span>
+                      <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-slate-800">{reminder.title}</span><span className="block text-[11px] text-slate-400">{reminder.date} · {reminder.time}</span></span>
+                    </button>
+                  ))}
                 </div>
               </div>
 

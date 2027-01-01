@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ChevronDown,
@@ -20,6 +21,13 @@ import {
 } from 'lucide-react'
 import { conversationManager, type ConversationManagerState } from '../services/conversationManager'
 import { isChatMessage } from '../types/conversation'
+
+const toolRoutes: Record<string, { label: string; route: '/tasks' | '/reminders' | '/notes' | '/memory' }> = {
+  create_task: { label: 'View Tasks', route: '/tasks' },
+  create_reminder: { label: 'View Reminders', route: '/reminders' },
+  create_note: { label: 'View Notes', route: '/notes' },
+  create_memory: { label: 'View Memory', route: '/memory' },
+}
 
 function displayText(value: unknown) {
   return typeof value === 'string' ? value : ''
@@ -102,6 +110,7 @@ export function AssistantContent({ content }: { content: unknown }) {
 }
 
 export function Assistant() {
+  const navigate = useNavigate()
   const [managerState, setManagerState] = useState<ConversationManagerState>(conversationManager.getSnapshot())
   const [draft, setDraft] = useState('')
   const [search, setSearch] = useState('')
@@ -429,10 +438,30 @@ export function Assistant() {
                           <time dateTime={message.timestamp} title={describeMessageTimestamp(message.timestamp)} className="font-normal text-slate-400">· {formatMessageTimestamp(message.timestamp)}</time>
                         </p>
                       )}
-                      <div className={`text-sm leading-6 ${message.role === 'user' ? 'rounded-2xl rounded-br-md bg-slate-900 px-4 py-3 text-white' : 'text-slate-700'}`}>
+                      <div className={`text-sm leading-6 ${message.role === 'user' ? 'rounded-2xl rounded-br-md bg-slate-900 px-4 py-3 text-white' : message.status === 'error' ? 'rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700' : 'text-slate-700'}`}>
                         {message.role === 'assistant' ? <AssistantContent content={message.content} /> : <span className="whitespace-pre-wrap">{message.content}</span>}
                         {message.status === 'streaming' && message.role === 'assistant' && <span className="ml-1 inline-block h-4 w-1 animate-pulse rounded-full bg-blue-600 align-middle" />}
                       </div>
+                      {message.role === 'assistant' && message.status === 'complete' && message.tools && message.tools.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {message.tools
+                            .filter((tool) => tool.status === 'complete' && toolRoutes[tool.name])
+                            .map((tool) => {
+                              const target = toolRoutes[tool.name]
+                              return (
+                                <button
+                                  key={tool.id}
+                                  type="button"
+                                  onClick={() => navigate(target.route)}
+                                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"
+                                >
+                                  {target.label}
+                                  <ArrowUpRight size={13} />
+                                </button>
+                              )
+                            })}
+                        </div>
+                      )}
                       {message.role === 'user' && <p className="mt-1.5 text-right text-[10px] text-slate-400"><time dateTime={message.timestamp} title={describeMessageTimestamp(message.timestamp)}>{formatMessageTimestamp(message.timestamp)}</time></p>}
                       {message.role === 'assistant' && message.id === latestRegenerableMessageId && message.status === 'complete' && message.content && (
                         <div className="mt-2 flex items-center gap-1 text-slate-400">

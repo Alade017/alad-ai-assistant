@@ -5,6 +5,7 @@ import type {
   Conversation,
 } from '../types/conversation'
 import { services } from './serviceRegistry'
+import { tryExecuteAssistantAction, type AssistantActionHandler } from './assistantActions'
 
 export interface ConversationManagerState {
   conversations: Conversation[]
@@ -46,9 +47,11 @@ export class ConversationManager {
   private sendLocks = new Map<string, symbol>()
   private deletingConversations = new Set<string>()
   private readonly serviceSet: ConversationServices
+  private readonly actionHandler?: AssistantActionHandler
 
-  constructor(serviceSet: ConversationServices = services) {
+  constructor(serviceSet: ConversationServices = services, actionHandler?: AssistantActionHandler) {
     this.serviceSet = serviceSet
+    this.actionHandler = actionHandler
   }
 
   subscribe(listener: ConversationManagerListener) {
@@ -305,6 +308,46 @@ export class ConversationManager {
 
       if (activeStream.terminal) return false
       this.emit({ failedTextByConversation: { ...this.state.failedTextByConversation, [conversationId]: null } })
+
+      if (this.actionHandler) {
+        const actionResult = await this.actionHandler(trimmed)
+        if (activeStream.terminal) return false
+        if (actionResult.handled) {
+          activeStream.terminal = true
+          const toolState = actionResult.toolName
+            ? [{
+                id: crypto.randomUUID(),
+                name: actionResult.toolName,
+                status: actionResult.ok ? 'complete' as const : 'error' as const,
+                detail: actionResult.summary,
+              }]
+            : []
+          const saved = await this.persistMessageUpdate(
+            conversationId,
+            savedAssistant.id,
+            {
+              content: actionResult.summary,
+              status: actionResult.ok ? 'complete' : 'error',
+              error: actionResult.ok ? undefined : actionResult.summary,
+              tools: toolState,
+              timestamp: new Date().toISOString(),
+            },
+            activeStream,
+            true,
+          )
+          activeStream.finishPreparation()
+          if (actionResult.ok && saved) {
+            this.setInteraction(conversationId, 'completed')
+            return true
+          }
+          const failureMessage = !actionResult.ok
+            ? (saved ? actionResult.summary : `${actionResult.summary} The failure state could not be saved.`)
+            : 'The action succeeded, but the assistant reply could not be saved.'
+          this.setInteraction(conversationId, 'failed', failureMessage)
+          return false
+        }
+      }
+
       activeStream.finishPreparation()
       await this.stream(conversationId, trimmed, savedAssistant.id, [...current.messages, userResult.data], activeStream)
       return true
@@ -597,4 +640,4 @@ export class ConversationManager {
   }
 }
 
-export const conversationManager = new ConversationManager()
+export const conversationManager = new ConversationManager(services, tryExecuteAssistantAction)

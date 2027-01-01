@@ -325,8 +325,9 @@ export const mockMessageService: MessageService = {
       : storageWriteFailure<ChatMessage>()
   },
   async deleteMessage(id) {
-    const messages = messageRepository.read({ fallback: [], expectedVersion: STORAGE_VERSION })
-    return messageRepository.write(messages.filter((item) => item.id !== id), STORAGE_VERSION)
+    const messagesRead = messageRepository.readDetailed({ fallback: [], expectedVersion: STORAGE_VERSION, validate: isChatMessageArray })
+    if (messagesRead.status === 'unavailable' || messagesRead.status === 'corrupt') return storageWriteFailure<string>()
+    return messageRepository.write(messagesRead.value.filter((item) => item.id !== id), STORAGE_VERSION)
       ? success(id)
       : storageWriteFailure<string>()
   },
@@ -384,16 +385,89 @@ export const mockCalendarService: CalendarService = {
   },
 }
 
+const isFileMetadataArray = (value: unknown): value is FileMetadata[] =>
+  Array.isArray(value) && value.every((item) => {
+    if (typeof item !== 'object' || item === null) return false
+    const file = item as FileMetadata
+    return typeof file.id === 'string' && file.id.trim().length > 0
+      && typeof file.name === 'string' && file.name.trim().length > 0
+      && typeof file.mimeType === 'string'
+      && typeof file.sizeBytes === 'number' && Number.isFinite(file.sizeBytes) && file.sizeBytes >= 0
+      && typeof file.createdAt === 'string'
+  })
+
+function readFileMetadataData() {
+  const result = fileRepository.readDetailed({
+    fallback: [],
+    expectedVersion: STORAGE_VERSION,
+    validate: isFileMetadataArray,
+  })
+  if (result.status === 'unavailable') {
+    return failure<FileMetadata[]>('STORAGE_UNAVAILABLE', 'Browser storage is unavailable.', true)
+  }
+  if (result.status === 'corrupt') {
+    return failure<FileMetadata[]>('CORRUPT_STORAGE', 'File metadata could not be read safely. The original data was preserved for recovery.', false)
+  }
+  return success(result.value)
+}
+
 export const mockFileMetadataService: FileMetadataService = {
-  async getFiles() { return success(fileRepository.read({ fallback: [], expectedVersion: STORAGE_VERSION })) },
-  async createFileMetadata(metadata) { const files = fileRepository.read({ fallback: [], expectedVersion: STORAGE_VERSION }); const created: FileMetadata = { ...metadata, id: crypto.randomUUID() }; return fileRepository.write([created, ...files], STORAGE_VERSION) ? success(created) : storageWriteFailure<FileMetadata>() },
-  async updateFileMetadata(metadata) { const files = fileRepository.read({ fallback: [], expectedVersion: STORAGE_VERSION }); return fileRepository.write(files.map((item) => item.id === metadata.id ? metadata : item), STORAGE_VERSION) ? success(metadata) : storageWriteFailure<FileMetadata>() },
-  async deleteFileMetadata(id) { const files = fileRepository.read({ fallback: [], expectedVersion: STORAGE_VERSION }); return fileRepository.write(files.filter((item) => item.id !== id), STORAGE_VERSION) ? success(id) : storageWriteFailure<string>() },
+  async getFiles() { return readFileMetadataData() },
+  async createFileMetadata(metadata) {
+    const result = readFileMetadataData()
+    if (!result.ok) return result
+    const created: FileMetadata = { ...metadata, id: crypto.randomUUID() }
+    return fileRepository.write([created, ...result.data], STORAGE_VERSION)
+      ? success(created)
+      : storageWriteFailure<FileMetadata>()
+  },
+  async updateFileMetadata(metadata) {
+    const result = readFileMetadataData()
+    if (!result.ok) return result
+    return fileRepository.write(result.data.map((item) => item.id === metadata.id ? metadata : item), STORAGE_VERSION)
+      ? success(metadata)
+      : storageWriteFailure<FileMetadata>()
+  },
+  async deleteFileMetadata(id) {
+    const result = readFileMetadataData()
+    if (!result.ok) return result
+    return fileRepository.write(result.data.filter((item) => item.id !== id), STORAGE_VERSION)
+      ? success(id)
+      : storageWriteFailure<string>()
+  },
+}
+
+const isApplicationSettings = (value: unknown): value is ApplicationSettings => {
+  if (typeof value !== 'object' || value === null) return false
+  const s = value as ApplicationSettings
+  return (s.theme === 'Light' || s.theme === 'Dark' || s.theme === 'System')
+    && typeof s.compactLayout === 'boolean'
+    && typeof s.simulatedNotifications === 'boolean'
 }
 
 export const mockSettingsService: SettingsService = {
-  async getSettings() { return success(settingsRepository.read({ fallback: seedSettings, expectedVersion: STORAGE_VERSION })) },
-  async updateSettings(settings) { return settingsRepository.write(settings, STORAGE_VERSION) ? success(settings) : storageWriteFailure<ApplicationSettings>() },
+  async getSettings() {
+    const result = settingsRepository.readDetailed({
+      fallback: seedSettings,
+      expectedVersion: STORAGE_VERSION,
+      validate: isApplicationSettings,
+    })
+    if (result.status === 'unavailable') {
+      return failure<ApplicationSettings>('STORAGE_UNAVAILABLE', 'Browser storage is unavailable.', true)
+    }
+    if (result.status === 'corrupt') {
+      return failure<ApplicationSettings>('CORRUPT_STORAGE', 'Settings could not be read safely. Defaults were kept without overwriting your saved data.', false)
+    }
+    return success(result.value)
+  },
+  async updateSettings(settings) {
+    if (!isApplicationSettings(settings)) {
+      return failure<ApplicationSettings>('VALIDATION', 'Invalid application settings.', false)
+    }
+    return settingsRepository.write(settings, STORAGE_VERSION)
+      ? success(settings)
+      : storageWriteFailure<ApplicationSettings>()
+  },
 }
 
 function storageWriteFailure<T>() {

@@ -53,9 +53,7 @@ function click(container: HTMLElement, buttonName: string) {
 }
 
 function renderRenamePage(page: 'assistant' | 'conversations') {
-  return mount(page === 'assistant'
-    ? createElement(Assistant)
-    : createElement(MemoryRouter, null, createElement(Conversations)))
+  return mount(createElement(MemoryRouter, null, createElement(page === 'assistant' ? Assistant : Conversations)))
 }
 
 beforeEach(() => {

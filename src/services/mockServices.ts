@@ -6,6 +6,7 @@ import { failure, success } from './result'
 import type { ServiceResult } from './result'
 
 const STORAGE_VERSION = 1
+const NOTE_STORAGE_VERSION = 2
 const MEMORY_STORAGE_VERSION = 2
 
 const seedTasks: Task[] = [
@@ -153,9 +154,46 @@ export const mockReminderService: ReminderService = {
   },
 }
 
+function isLegacyNoteArray(value: unknown): value is Array<Record<string, unknown>> {
+  return Array.isArray(value) && value.every((item) => {
+    if (typeof item !== 'object' || item === null) return false
+    const record = item as Record<string, unknown>
+    return typeof record.id === 'string' && typeof record.content === 'string'
+      && (record.title === undefined || typeof record.title === 'string')
+  })
+}
+
+function migrateNoteRecords(value: unknown): Note[] | null {
+  if (!isLegacyNoteArray(value)) return null
+  const ids = new Set<string>()
+  const migrated = value.map((record): Note | null => {
+    const id = record.id as string
+    if (!id.trim() || ids.has(id)) return null
+    ids.add(id)
+    const updatedAt = typeof record.updatedAt === 'string' && Number.isFinite(Date.parse(record.updatedAt))
+      ? record.updatedAt : new Date().toISOString()
+    return {
+      ...(record as unknown as Note), id,
+      title: typeof record.title === 'string' && record.title.trim() ? record.title.trim() : 'Untitled note',
+      content: record.content as string,
+      category: typeof record.category === 'string' && record.category.trim() ? record.category : 'Work',
+      tags: Array.isArray(record.tags) ? record.tags.filter((tag): tag is string => typeof tag === 'string') : [],
+      pinned: typeof record.pinned === 'boolean' ? record.pinned : false, updatedAt,
+    }
+  })
+  if (migrated.some((note) => note === null)) return null
+  const notes = migrated as Note[]
+  return isNoteArray(notes) ? notes : null
+}
+
 function readNoteData(): ServiceResult<Note[]> {
-  return readCollection(noteRepository, [], isNoteArray, (value, fromVersion) =>
-    fromVersion <= 0 && isNoteArray(value) ? value : null)
+  const result = noteRepository.readDetailed({
+    fallback: [], expectedVersion: NOTE_STORAGE_VERSION, validate: isNoteArray,
+    validateLegacy: isLegacyNoteArray, migrate: (value) => migrateNoteRecords(value),
+  })
+  if (result.status === 'unavailable') return failure('STORAGE_UNAVAILABLE', 'Browser storage is unavailable.', true)
+  if (result.status === 'corrupt') return failure('CORRUPT_STORAGE', 'Stored notes could not be read safely. The original data was preserved for recovery.', false)
+  return success(result.value)
 }
 
 export const mockNotesService: NotesService = {

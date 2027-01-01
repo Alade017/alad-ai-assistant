@@ -329,14 +329,14 @@ export function Assistant() {
           >
             <Plus size={16} /> New chat
           </button>
-          <div className="mt-3 flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-slate-400 transition focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50">
+          <div className="alad-chat-history-search mt-3 flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-slate-400 transition focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50">
             <Search size={14} />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search conversations"
               aria-label="Search conversations"
-              className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-slate-400"
+              className="alad-chat-history-search-input min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-slate-400"
             />
           </div>
         </div>

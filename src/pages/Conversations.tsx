@@ -74,18 +74,18 @@ export function Conversations() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="alad-secondary-page alad-conversations mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
       <PageHeader eyebrow="Your workspace" title="Conversations" description="Find, revisit, and manage your assistant conversations." actions={<button type="button" onClick={() => void createConversation()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"><Plus size={16} /> New conversation</button>} />
 
-      <div className="mb-4 flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 transition focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50"><Search size={16} className="shrink-0 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search conversations" aria-label="Search conversations" className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" /></div>
+      <div className="alad-page-search mb-4 flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 transition focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50"><Search size={16} className="shrink-0 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search conversations" aria-label="Search conversations" className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" /></div>
 
-      <section aria-label="Conversation history" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-100/70">
+      <section aria-label="Conversation history" className="alad-conversation-list overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-100/70">
         {visible.length === 0 ? (
           <div className="grid min-h-56 place-items-center px-6 py-12 text-center"><div><span className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-600"><MessageSquareText size={18} /></span><h3 className="mt-3 text-sm font-semibold text-slate-800">{managerState.conversations.length === 0 ? "No conversations yet" : "No matching conversations"}</h3><p className="mt-1 text-sm text-slate-500">{managerState.conversations.length === 0 ? "Start a conversation with ALAD to see it here." : "Try another search term."}</p></div></div>
         ) : visible.map((item) => {
           const preview = item.messages.at(-1)?.content || 'No messages yet'
           return (
-            <div key={item.id} className="group flex min-w-0 items-center gap-3 border-b border-slate-100 px-4 py-4 transition-colors last:border-0 hover:bg-slate-50/70 sm:gap-4 sm:px-5">
+            <div key={item.id} className="alad-conversation-row group flex min-w-0 items-center gap-3 border-b border-slate-100 px-4 py-4 transition-colors last:border-0 hover:bg-slate-50/70 sm:gap-4 sm:px-5">
               <button type="button" onClick={() => openConversation(item.id)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100" aria-label={`Open ${item.title}`}><MessageSquareText size={17} /></button>
               <button type="button" onClick={() => openConversation(item.id)} className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">
                 <p className="truncate text-sm font-semibold text-slate-800">{item.title}</p>

@@ -66,11 +66,11 @@ export function Settings() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6 lg:p-8">
+    <div className="alad-secondary-page alad-settings-page mx-auto max-w-4xl space-y-6 p-4 sm:p-6 lg:p-8">
       <PageHeader eyebrow="Workspace preferences" title="Settings" description="Manage the appearance and preferences of your ALAD workspace." />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
+        <section className="alad-settings-card rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
           <div className="border-b border-slate-100 pb-4">
             <h3 className="text-sm font-bold text-slate-900">General</h3>
             <p className="mt-1 text-xs leading-5 text-slate-500">Choose how your workspace looks.</p>
@@ -91,7 +91,7 @@ export function Settings() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
+        <section className="alad-settings-card rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
           <div className="border-b border-slate-100 pb-4">
             <h3 className="text-sm font-bold text-slate-900">Interface</h3>
             <p className="mt-1 text-xs leading-5 text-slate-500">Adjust the density of workspace layouts.</p>
@@ -115,7 +115,7 @@ export function Settings() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
+        <section className="alad-settings-card rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
           <div className="border-b border-slate-100 pb-4">
             <h3 className="text-sm font-bold text-slate-900">Notifications</h3>
               <p className="mt-1 text-xs leading-5 text-slate-500">Choose whether this prototype may show simulated reminders.</p>
@@ -139,7 +139,7 @@ export function Settings() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
+        <section className="alad-settings-card rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
           <div className="border-b border-slate-100 pb-4">
             <h3 className="text-sm font-bold text-slate-900">Profile</h3>
             <p className="mt-1 text-xs leading-5 text-slate-500">Update the name shown in your workspace.</p>
@@ -165,7 +165,7 @@ export function Settings() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:col-span-2 sm:p-6">
+        <section className="alad-settings-privacy rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:col-span-2 sm:p-6">
           <h3 className="text-sm font-bold text-slate-800">Privacy</h3>
           <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-500">
             Do not enter sensitive information into local demo storage. Frontend settings and content remain in this browser until cleared.

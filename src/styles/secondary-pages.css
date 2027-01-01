@@ -1,0 +1,49 @@
+/* Secondary ALAD workspace pages — visual refinement only. */
+.alad-secondary-page{--page-ink:#1b2945;--page-muted:#74829a;color:var(--page-ink)}
+.alad-secondary-page>header{margin-bottom:28px;align-items:center}
+.alad-secondary-page>header>div:first-child>p:first-child{font-size:10px;letter-spacing:.16em;color:#5574ce}
+.alad-secondary-page>header h2{font-size:clamp(25px,2.5vw,31px);letter-spacing:-.045em;color:#182641}
+.alad-secondary-page>header>div:first-child>p:last-child{max-width:620px;color:#7a879c;font-size:13px;line-height:1.7}
+.alad-page-search{height:48px;border-color:#e4eaf3;border-radius:14px;box-shadow:0 3px 12px rgba(30,49,83,.025)}
+.alad-page-search:focus-within{border-color:#b9caf7;box-shadow:0 0 0 4px rgba(65,111,220,.08)}
+.alad-page-search input{font-size:13px}
+.alad-conversation-list,.alad-memory-list{border-color:#e5eaf2;border-radius:18px;box-shadow:0 12px 30px rgba(26,45,80,.04)}
+.alad-conversation-row{min-height:78px;padding-block:15px;border-color:#eff2f7;transition:background .16s ease}
+.alad-conversation-row:hover{background:#f8faff}
+.alad-conversation-row>button:first-child{width:42px;height:42px;border:1px solid #e4eaff;background:linear-gradient(145deg,#f0f5ff,#f5f2ff);color:#5570d8}
+.alad-conversation-row>button:nth-child(2)>p:first-child{font-size:13px;color:#202e4a}
+.alad-conversation-row>button:nth-child(2)>p:last-child{font-size:12px;color:#8b97aa}
+.alad-conversation-row>button[aria-label^="Rename"]{opacity:.72}
+.alad-conversation-row:hover>button[aria-label^="Rename"]{opacity:1}
+.alad-memory-layout{align-items:start;gap:22px}
+.alad-memory-filters{top:92px!important;padding:12px;border-color:#e5eaf2;border-radius:18px;box-shadow:0 10px 28px rgba(26,45,80,.04)}
+.alad-memory-filters>button,.alad-memory-filters nav button{min-height:40px;border-radius:10px;font-size:12px}
+.alad-memory-filters button[aria-pressed=true]{background:linear-gradient(100deg,#edf3ff,#f3f1ff);color:#315ec8}
+.alad-memory-filters button[aria-pressed=true] span:last-child{color:#5574ce}
+.alad-memory-content{min-width:0}
+.alad-memory-item{padding:20px 21px;border-color:#edf0f5;gap:16px;transition:background .16s ease}
+.alad-memory-item:hover{background:#fafbfe}
+.alad-memory-item h3{font-size:14px;letter-spacing:-.012em;color:#1d2b47}
+.alad-memory-item>div:first-child>p:nth-of-type(1){font-size:13px;line-height:1.75;color:#64728a}
+.alad-memory-item>div:first-child>div>span:first-child{border:1px solid #e4eaff;background:#f2f5ff;color:#4e68c5}
+.alad-memory-item>div:last-child button{min-height:36px}
+.alad-settings-page{max-width:920px}
+.alad-settings-page>div:nth-of-type(2){gap:16px}
+.alad-settings-card{border-color:#e5eaf2;border-radius:18px;box-shadow:0 10px 28px rgba(26,45,80,.035);transition:border-color .18s ease,box-shadow .18s ease}
+.alad-settings-card:hover{border-color:#dce5f4;box-shadow:0 14px 34px rgba(26,45,80,.055)}
+.alad-settings-card>div:first-child{border-color:#eff2f7;padding-bottom:16px}
+.alad-settings-card h3,.alad-settings-privacy h3{font-size:13px;letter-spacing:-.01em;color:#1d2b47}
+.alad-settings-card p{line-height:1.65}
+.alad-settings-card select,.alad-settings-card input{border-color:#e2e8f1;border-radius:11px}
+.alad-settings-card button[aria-pressed]{width:44px;height:25px}
+.alad-settings-privacy{border-color:#e6ebf3;border-radius:16px;background:linear-gradient(110deg,#f8faff,#f8f8fd)}
+.alad-developer-modes{gap:14px}
+.alad-developer-mode{min-height:148px;border-color:#e5eaf2;border-radius:18px;box-shadow:0 8px 24px rgba(26,45,80,.035)}
+.alad-developer-mode[aria-pressed=true]{border-color:#cbd8fb;background:linear-gradient(135deg,#f8faff,#f8f7ff);box-shadow:0 0 0 1px #dbe4ff,0 12px 28px rgba(49,83,167,.07)}
+.alad-developer-mode>span:first-child{border:1px solid #e6ebff;background:linear-gradient(145deg,#f0f5ff,#f4f0ff);color:#5a6bd0}
+.alad-developer-mode>span:nth-child(2){font-size:13px;letter-spacing:-.01em;color:#1d2b47}
+.alad-developer-mode>span:last-child{line-height:1.6}
+.alad-developer-preview{min-height:190px;border-color:#e5eaf2;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,rgba(237,241,255,.7),transparent 24rem),#fff}
+@media(max-width:1023px){.alad-memory-filters{position:static!important}.alad-memory-layout{gap:16px}}
+@media(max-width:640px){.alad-secondary-page{padding:20px 14px 32px!important}.alad-secondary-page>header{align-items:flex-start;margin-bottom:22px}.alad-secondary-page>header>div:last-child{width:100%}.alad-secondary-page>header>div:last-child>button{width:100%;justify-content:center}.alad-conversation-row{align-items:flex-start;flex-wrap:wrap;padding:14px}.alad-conversation-row>button:nth-child(2){min-width:calc(100% - 58px)}.alad-conversation-row>button[aria-label^="Rename"]{margin-left:54px}.alad-memory-item{padding:16px}.alad-settings-card{padding:18px!important}.alad-developer-mode{min-height:126px}}
+@media(prefers-reduced-motion:reduce){.alad-conversation-row,.alad-settings-card{transition:none!important}}

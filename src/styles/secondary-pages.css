@@ -47,3 +47,39 @@
 @media(max-width:1023px){.alad-memory-filters{position:static!important}.alad-memory-layout{gap:16px}}
 @media(max-width:640px){.alad-secondary-page{padding:20px 14px 32px!important}.alad-secondary-page>header{align-items:flex-start;margin-bottom:22px}.alad-secondary-page>header>div:last-child{width:100%}.alad-secondary-page>header>div:last-child>button{width:100%;justify-content:center}.alad-conversation-row{align-items:flex-start;flex-wrap:wrap;padding:14px}.alad-conversation-row>button:nth-child(2){min-width:calc(100% - 58px)}.alad-conversation-row>button[aria-label^="Rename"]{margin-left:54px}.alad-memory-item{padding:16px}.alad-settings-card{padding:18px!important}.alad-developer-mode{min-height:126px}}
 @media(prefers-reduced-motion:reduce){.alad-conversation-row,.alad-settings-card{transition:none!important}}
+
+/* Productivity pages — preserve all existing interactions and service behavior. */
+.alad-calendar-page{--calendar-line:#e8edf5}
+.alad-calendar-header{gap:18px;padding:2px 0 4px}
+.alad-calendar-header h2{font-size:clamp(22px,2.4vw,29px);letter-spacing:-.04em;color:#1b2945}
+.alad-calendar-header [role=group]{border-color:#e4eaf3;border-radius:13px}
+.alad-calendar-surface{border-color:#e5eaf2;border-radius:18px;box-shadow:0 12px 30px rgba(26,45,80,.045)}
+.alad-calendar-surface [aria-label="Monthly calendar"]{border-color:#edf1f7}
+.alad-calendar-surface>div:first-child{background:#f8faff;color:#8290a7}
+.alad-calendar-surface>div:nth-child(2)>div{border-color:#edf1f6}
+.alad-calendar-surface button:focus-visible{outline-offset:2px}
+.alad-files-page>section[aria-label="File summary"]>div{border-color:#e5eaf2;border-radius:17px;box-shadow:0 10px 26px rgba(26,45,80,.035);transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.alad-files-page>section[aria-label="File summary"]>div:hover{transform:translateY(-2px);border-color:#dce5f4;box-shadow:0 14px 30px rgba(26,45,80,.055)}
+.alad-file-list{border-color:#e5eaf2;border-radius:18px;box-shadow:0 12px 30px rgba(26,45,80,.04)}
+.alad-file-list>div{border-color:#edf1f6}
+.alad-file-list>div:hover{background:#f9fbff}
+.alad-notes-page{background:#fff;color:#1b2945}
+.alad-notes-sidebar{border-color:#e7ecf4;background:linear-gradient(180deg,#f8faff,#f7f9fd)}
+.alad-notes-sidebar>div:first-child{gap:9px}
+.alad-notes-sidebar>div:first-child>div{border-color:#e3e9f2;border-radius:13px;box-shadow:0 3px 12px rgba(30,49,83,.025)}
+.alad-notes-sidebar>div:nth-child(2)>button{border:1px solid transparent}
+.alad-notes-sidebar>div:nth-child(2)>button[aria-current=true]{border-color:#dce6fb;box-shadow:0 5px 16px rgba(36,68,130,.055)}
+.alad-notes-editor{background:radial-gradient(ellipse at 50% 0%,rgba(244,247,255,.55),transparent 28rem),#fff}
+.alad-notes-toolbar{min-height:58px;display:flex;align-items:center;justify-content:flex-end;border-color:#edf1f6}
+.alad-notes-toolbar>div{display:flex;align-items:center;gap:7px}
+.alad-notes-editor input[aria-label="Note title"]{letter-spacing:-.045em;color:#1b2945}
+.alad-notes-editor textarea[aria-label="Note content"]{line-height:1.9;min-height:48vh}
+.alad-tasks-page .alad-task-filters button{min-width:78px;border-radius:11px}
+.alad-task-composer{border-color:#e5eaf2;border-radius:16px;box-shadow:0 10px 26px rgba(26,45,80,.04)}
+.alad-task-composer input{font-size:13px}
+.alad-task-list{border-color:#e5eaf2;border-radius:18px;box-shadow:0 12px 30px rgba(26,45,80,.04)}
+.alad-task-list>div{min-height:68px;border-color:#edf1f6}
+.alad-task-list>div:hover{background:#f8faff}
+.alad-task-list>div>div>p:first-child{font-size:13px;letter-spacing:-.01em}
+@media(max-width:767px){.alad-calendar-header{align-items:flex-start}.alad-calendar-header>div:last-child{width:100%;justify-content:space-between;flex-wrap:wrap}.alad-calendar-surface{border-radius:14px}.alad-calendar-surface>div:nth-child(2)>div{min-height:76px}.alad-notes-page{min-height:calc(100vh - 56px)}.alad-notes-sidebar{max-height:38vh}.alad-notes-toolbar{min-height:54px}.alad-notes-editor>div:last-child{padding:22px 17px}.alad-notes-editor textarea[aria-label="Note content"]{min-height:42vh}.alad-task-composer{padding:7px}}
+@media(prefers-reduced-motion:reduce){.alad-files-page>section[aria-label="File summary"]>div{transition:none}}

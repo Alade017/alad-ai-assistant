@@ -122,8 +122,8 @@ export function Calendar() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6 lg:p-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="alad-secondary-page alad-calendar-page mx-auto max-w-6xl space-y-5 p-4 sm:p-6 lg:p-8">
+      <header className="alad-calendar-header flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">Your schedule</p>
           <div className="flex flex-wrap items-center gap-2">
@@ -144,7 +144,7 @@ export function Calendar() {
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
       {view === 'Month' ? (
-        <section aria-label="Monthly calendar" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section aria-label="Monthly calendar" className="alad-calendar-surface overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => <div key={day} className="py-2.5">{day}</div>)}
           </div>
@@ -167,7 +167,7 @@ export function Calendar() {
           </div>
         </section>
       ) : (
-        <section aria-label={`${view} calendar`} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <section aria-label={`${view} calendar`} className="alad-calendar-surface rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
           {loading ? <p className="py-8 text-sm text-slate-500">Loading events...</p> : (
             <div className="space-y-3">
               {visibleDays.map((day) => {

@@ -93,8 +93,8 @@ export function Notes() {
   const active = notes.find((note) => note.id === selected) ?? notes[0] ?? null
 
   return (
-    <div className="grid min-h-[calc(100vh-64px)] grid-cols-1 overflow-hidden bg-white lg:h-[calc(100vh-64px)] lg:grid-cols-[280px_1fr]">
-      <aside aria-label="Notes list" className="flex max-h-[min(34vh,18rem)] min-h-0 flex-col border-b border-slate-200 bg-slate-50/70 p-3 lg:max-h-none lg:border-b-0 lg:border-r">
+    <div className="alad-notes-page grid min-h-[calc(100vh-64px)] grid-cols-1 overflow-hidden bg-white lg:h-[calc(100vh-64px)] lg:grid-cols-[280px_1fr]">
+      <aside aria-label="Notes list" className="alad-notes-sidebar flex max-h-[min(34vh,18rem)] min-h-0 flex-col border-b border-slate-200 bg-slate-50/70 p-3 lg:max-h-none lg:border-b-0 lg:border-r">
         <div className="mb-3 flex gap-2">
           <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 shadow-sm transition focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50">
             <Search size={14} className="text-slate-400" />
@@ -126,9 +126,9 @@ export function Notes() {
           ))}
         </div>
       </aside>
-      <main className="flex min-w-0 flex-col bg-white">
+      <main className="alad-notes-editor flex min-w-0 flex-col bg-white">
         {error && <div role="alert" className="mx-4 mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</div>}
-        <header aria-label="Note actions" className="border-b border-slate-200 bg-white/90 px-4">
+        <header aria-label="Note actions" className="alad-notes-toolbar border-b border-slate-200 bg-white/90 px-4">
           {selected ? (
             <div>
               <button

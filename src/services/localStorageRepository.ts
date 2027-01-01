@@ -175,7 +175,7 @@ export class LocalStorageRepository<T> implements Repository<T> {
   }
 
   private preserveCorruptRecord(raw: string): string {
-    const prefix = \`\${this.key}.corrupt.\`
+    const prefix = this.key + '.corrupt.'
     try {
       for (let index = 0; index < window.localStorage.length; index += 1) {
         const existingKey = window.localStorage.key(index)
@@ -184,19 +184,20 @@ export class LocalStorageRepository<T> implements Repository<T> {
         }
       }
 
-      const baseKey = \`\${prefix}\${Date.now()}.\${crypto.randomUUID()}\`
+      const baseKey = prefix + Date.now() + '.' + crypto.randomUUID()
       let backupKey = baseKey
       let suffix = 1
       while (window.localStorage.getItem(backupKey) !== null) {
-        backupKey = \`\${baseKey}.\${suffix}\`
+        backupKey = baseKey + '.' + suffix
         suffix += 1
       }
       window.localStorage.setItem(backupKey, raw)
       return backupKey
     } catch {
-      return \`\${prefix}\${Date.now()}.memory-only\`
+      return prefix + Date.now() + '.memory-only'
     }
-  }}
+  }
+}
 
 export function readLocal<T>(key: string, fallback: T, expectedVersion = 1): T {
   return new LocalStorageRepository<T>(key).read({ fallback, expectedVersion })

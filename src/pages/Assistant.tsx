@@ -180,7 +180,7 @@ export function Assistant() {
           <button
             type="button"
             onClick={() => void startNewConversation()}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 hover:ring-blue-200"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-blue-50/60 hover:text-blue-700 hover:ring-blue-200 focus-visible:outline-offset-2"
           >
             <Plus size={16} /> New chat
           </button>
@@ -190,6 +190,7 @@ export function Assistant() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search conversations"
+              aria-label="Search conversations"
               className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-slate-400"
             />
           </div>
@@ -206,9 +207,9 @@ export function Assistant() {
               <button
                 type="button"
                 onClick={() => { conversationManager.open(conversation.id); setMobileHistoryOpen(false) }}
-                className="min-w-0 flex-1 px-3 py-2.5 text-left"
+                className="min-w-0 flex-1 rounded-lg px-3 py-2.5 text-left focus-visible:outline-offset-2"
               >
-                <span className="block truncate text-sm font-semibold text-slate-700">{conversation.title}</span>
+                <span aria-current={managerState.activeId === conversation.id ? 'page' : undefined} className="block truncate text-sm font-semibold text-slate-700">{conversation.title}</span>
                 <span className="mt-1 block text-xs text-slate-400">
                   {conversation.messages.length === 0 ? 'Empty conversation' : `${conversation.messages.length} messages`}
                 </span>
@@ -216,7 +217,7 @@ export function Assistant() {
               <button
                 type="button"
                 onClick={() => beginRename(conversation.id, conversation.title)}
-                className="mr-1 hidden h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-blue-600 group-hover:grid"
+                className="mr-1 hidden h-7 w-7 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-blue-600 focus-visible:grid focus-visible:outline-offset-2 group-hover:grid"
                 aria-label={`Rename ${conversation.title}`}
               >
                 <ChevronDown size={13} />
@@ -225,7 +226,7 @@ export function Assistant() {
                 <button
                   type="button"
                   onClick={() => { setDeleteError(null); setDeleteId(conversation.id) }}
-                  className="mr-2 hidden h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-red-500 group-hover:grid"
+                  className="mr-2 hidden h-7 w-7 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-red-500 focus-visible:grid focus-visible:outline-offset-2 group-hover:grid"
                   aria-label={`Delete ${conversation.title}`}
                 >
                   <Trash2 size={13} />
@@ -239,7 +240,7 @@ export function Assistant() {
       <section className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-800">
-            <button type="button" onClick={() => setMobileHistoryOpen(true)} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 md:hidden" aria-label="Open conversation history"><Menu size={17} /></button>
+            <button type="button" onClick={() => setMobileHistoryOpen(true)} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-offset-2 md:hidden" aria-label="Open conversation history"><Menu size={17} /></button>
             <Sparkles size={16} className="text-blue-600" /> ALAD Intelligence
             <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Demo</span>
           </div>
@@ -256,8 +257,8 @@ export function Assistant() {
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950">How can I help you today?</h2>
               <p className="mt-2 text-sm text-slate-500">Turn ideas into clear plans, decisions, and next steps.</p>
               <div className="mt-7 grid gap-2 text-left sm:grid-cols-2">
-                {['Create a focused weekly plan', 'Review my project priorities', 'Draft a clear project brief', 'Explain a piece of code', 'Simulate AI error'].map((prompt) => (
-                  <button key={prompt} type="button" onClick={() => setDraft(prompt)} className="rounded-xl border border-slate-200 bg-white p-3.5 text-sm font-medium text-slate-600 transition hover:border-blue-200 hover:bg-blue-50/50">{prompt}</button>
+                {['Create a focused weekly plan', 'Review my project priorities', 'Draft a clear project brief', 'Explain a piece of code'].map((prompt) => (
+                  <button key={prompt} type="button" onClick={() => setDraft(prompt)} className="rounded-xl border border-slate-200 bg-white p-3.5 text-sm font-medium text-slate-600 transition hover:border-blue-200 hover:bg-blue-50/50 focus-visible:outline-offset-2">{prompt}</button>
                 ))}
               </div>
             </motion.div>
@@ -282,8 +283,8 @@ export function Assistant() {
                       {message.role === 'user' && <p className="mt-1.5 text-right text-[10px] text-slate-400">{message.timestamp}</p>}
                       {message.role === 'assistant' && message.id === latestRegenerableMessageId && message.status === 'complete' && message.content && (
                         <div className="mt-2 flex items-center gap-1 text-slate-400">
-                          <button type="button" onClick={() => void navigator.clipboard?.writeText(message.content)} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-slate-100" aria-label="Copy response"><Copy size={13} /></button>
-                          <button type="button" onClick={() => void regenerate()} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-slate-100" aria-label="Regenerate response"><RefreshCw size={13} /></button>
+                          <button type="button" onClick={() => void navigator.clipboard?.writeText(message.content)} className="grid h-7 w-7 place-items-center rounded-lg transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-offset-2" aria-label="Copy response"><Copy size={13} /></button>
+                          <button type="button" onClick={() => void regenerate()} className="grid h-7 w-7 place-items-center rounded-lg transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-offset-2" aria-label="Regenerate response"><RefreshCw size={13} /></button>
                         </div>
                       )}
                     </div>
@@ -294,7 +295,7 @@ export function Assistant() {
               {activeInteraction === 'failed' && activeError && (
                 <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   <p>{activeError}</p>
-                  <button type="button" onClick={() => void regenerate()} className="mt-2 flex h-8 items-center gap-2 rounded-lg bg-white px-3 text-xs font-semibold text-red-700 ring-1 ring-red-200"><RefreshCw size={13} /> Retry</button>
+                  <button type="button" onClick={() => void regenerate()} className="mt-2 flex h-8 items-center gap-2 rounded-lg bg-white px-3 text-xs font-semibold text-red-700 ring-1 ring-red-200 transition hover:bg-red-100 focus-visible:outline-offset-2"><RefreshCw size={13} /> Retry</button>
                 </div>
               )}
 
@@ -310,7 +311,7 @@ export function Assistant() {
           {activeInteraction === 'preparing' ? 'Preparing response.' : activeInteraction === 'streaming' ? 'ALAD is responding.' : activeInteraction === 'completed' ? 'Response complete.' : activeInteraction === 'failed' ? 'Response failed.' : activeInteraction === 'cancelled' ? 'Response cancelled.' : ''}
         </p>
         <div className="shrink-0 px-4 pb-4 sm:px-6">
-          <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_8px_30px_rgba(15,23,42,0.07)] focus-within:border-blue-300">
+          <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_8px_30px_rgba(15,23,42,0.07)] transition focus-within:border-blue-300 focus-within:shadow-[0_8px_34px_rgba(37,99,235,0.12)]">
             <textarea
               ref={composerRef}
               aria-label="Message ALAD"
@@ -344,7 +345,7 @@ export function Assistant() {
               {isGenerating ? (
                 <button type="button" onClick={() => active && void conversationManager.cancel(active.id)} className="flex h-8 items-center gap-2 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white" aria-label="Stop response"><Square size={12} fill="currentColor" /> Stop</button>
               ) : (
-                <button type="button" onClick={() => void sendMessage()} disabled={!active || !draft.trim()} className="grid h-8 w-8 place-items-center rounded-lg bg-blue-600 text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400" aria-label="Send message"><Send size={15} /></button>
+                <button type="button" onClick={() => void sendMessage()} disabled={!active || !draft.trim()} className="grid h-9 w-9 place-items-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none" aria-label="Send message"><Send size={15} /></button>
               )}
             </div>
           </div>

@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { navigationItems, recentConversations } from '../../data/navigation'
+import { navigationItems } from '../../data/navigation'
 import { useUIStore } from '../../stores/uiStore'
 import { getProfile } from '../../data/profile'
 import { AladLogo } from '../branding/AladLogo'
@@ -137,34 +137,8 @@ export function AppShell({ children }: AppShellProps) {
           </div>
         ))}
 
-        {!sidebarCollapsed && (
-          <div className="pt-5">
-            <p className="px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Recent</p>
-            <div className="mt-2 space-y-0.5">
-              {recentConversations.map((conversation) => (
-                <button
-                  key={conversation.title}
-                  type="button"
-                  onClick={() => navigate(conversation.path)}
-                  className="flex h-9 w-full items-center truncate rounded-lg px-3 text-left text-xs text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
-                >
-                  <span className="truncate">{conversation.title}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </nav>
 
-      {!sidebarCollapsed && (
-        <div className="m-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <p className="text-xs font-semibold text-slate-800">Weekly activity</p>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
-            <div className="h-full w-[68%] rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" />
-          </div>
-          <p className="mt-2 text-[11px] text-slate-500">68% of your goal</p>
-        </div>
-      )}
     </aside>
   )
 
@@ -207,7 +181,7 @@ export function AppShell({ children }: AppShellProps) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-offset-2 lg:hidden"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 lg:hidden"
               aria-label="Open navigation"
             >
               <Menu size={19} />
@@ -236,7 +210,7 @@ export function AppShell({ children }: AppShellProps) {
                     className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
                   />
                   {searchQuery && (
-                    <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="text-slate-400">
+                    <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="rounded p-1 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
                       <X size={14} />
                     </button>
                   )}
@@ -245,7 +219,7 @@ export function AppShell({ children }: AppShellProps) {
                 <button
                   type="button"
                   onClick={() => setSearchOpen(true)}
-                  className="flex h-9 w-48 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-left text-sm text-slate-400 hover:border-slate-300"
+                  className="flex h-9 w-48 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-left text-sm text-slate-400 transition hover:border-blue-200 hover:bg-blue-50/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"
                 >
                   <Search size={15} />
                   <span>Search workspace</span>
@@ -253,11 +227,11 @@ export function AppShell({ children }: AppShellProps) {
                 </button>
               )}
               {searchOpen && searchQuery.trim() && (
-                <div className="absolute right-0 top-11 z-50 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl" role="list" aria-label="Workspace search results">
+                <div className="absolute right-0 top-11 z-50 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl" role="group" aria-label="Workspace search results">
                   {searchResults.length ? searchResults.map((item) => {
                     const Icon = item.icon
                     return (
-                      <button key={item.path} type="button" role="listitem" onClick={() => openSearchResult(item.path)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-blue-50 hover:text-blue-700">
+                      <button key={item.path} type="button" onClick={() => openSearchResult(item.path)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
                         <Icon size={15} className="shrink-0 text-slate-400" />
                         <span className="flex-1">{item.label}</span>
                         <span className="text-[10px] text-slate-400">{item.group}</span>
@@ -270,18 +244,17 @@ export function AppShell({ children }: AppShellProps) {
 
             <button
               type="button"
-              className="relative grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50"
+              className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"
               aria-label="Notifications"
               onClick={() => navigate('/reminders')}
             >
               <Bell size={17} />
-              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-blue-600 ring-2 ring-white" />
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/settings')}
-              className="flex h-9 items-center gap-2 rounded-xl px-1.5 hover:bg-slate-50"
+              className="flex h-9 items-center gap-2 rounded-xl px-1.5 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"
               aria-label="Open profile settings"
             >
               <span className="grid h-7 w-7 place-items-center rounded-full bg-slate-900 text-[10px] font-bold text-white">{initials}</span>

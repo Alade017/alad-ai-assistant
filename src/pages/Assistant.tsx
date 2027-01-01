@@ -208,8 +208,9 @@ export function Assistant() {
                 type="button"
                 onClick={() => { conversationManager.open(conversation.id); setMobileHistoryOpen(false) }}
                 className="min-w-0 flex-1 rounded-lg px-3 py-2.5 text-left focus-visible:outline-offset-2"
+                aria-current={managerState.activeId === conversation.id ? 'page' : undefined}
               >
-                <span aria-current={managerState.activeId === conversation.id ? 'page' : undefined} className="block truncate text-sm font-semibold text-slate-700">{conversation.title}</span>
+                <span className="block truncate text-sm font-semibold text-slate-700">{conversation.title}</span>
                 <span className="mt-1 block text-xs text-slate-400">
                   {conversation.messages.length === 0 ? 'Empty conversation' : `${conversation.messages.length} messages`}
                 </span>
@@ -217,7 +218,7 @@ export function Assistant() {
               <button
                 type="button"
                 onClick={() => beginRename(conversation.id, conversation.title)}
-                className="mr-1 hidden h-7 w-7 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-blue-600 focus-visible:grid focus-visible:outline-offset-2 group-hover:grid"
+                className="mr-1 grid h-7 w-7 place-items-center rounded-lg text-slate-400 opacity-0 transition hover:bg-slate-100 hover:text-blue-600 group-hover:opacity-100 focus-visible:opacity-100"
                 aria-label={`Rename ${conversation.title}`}
               >
                 <ChevronDown size={13} />
@@ -226,7 +227,7 @@ export function Assistant() {
                 <button
                   type="button"
                   onClick={() => { setDeleteError(null); setDeleteId(conversation.id) }}
-                  className="mr-2 hidden h-7 w-7 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-red-500 focus-visible:grid focus-visible:outline-offset-2 group-hover:grid"
+                  className="mr-2 grid h-7 w-7 place-items-center rounded-lg text-slate-400 opacity-0 transition hover:bg-slate-100 hover:text-red-500 group-hover:opacity-100 focus-visible:opacity-100"
                   aria-label={`Delete ${conversation.title}`}
                 >
                   <Trash2 size={13} />

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
@@ -36,9 +36,17 @@ function CapabilityCard({ item, index }: { item: typeof capabilities[number]; in
 export function LandingPage() {
   const [menuOpen,setMenuOpen]=useState(false)
   const close=()=>setMenuOpen(false)
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
   return <div className="alad-landing">
     <div className="lp-announcement"><Sparkles size={13}/> Meet ALAD — your personal intelligence for everyday work. <a href="#product">Take a look <ArrowRight size={12}/></a></div>
-    <header className="lp-header"><div className="lp-header-inner"><Link to="/" aria-label="ALAD home"><AladLogo size={35}/></Link><nav className={menuOpen?'open':''}><a href="#product" onClick={close}>Product</a><a href="#capabilities" onClick={close}>Capabilities</a><a href="#how-it-works" onClick={close}>How it works</a><Link to="/sign-in" onClick={close}>Sign in</Link><Link to="/sign-up" onClick={close} className="lp-mobile-cta">Get started <ArrowRight size={14}/></Link></nav><div className="lp-header-actions"><Link to="/sign-in" className="lp-signin">Sign in</Link><Link to="/sign-up" className="lp-nav-cta">Get started <ArrowRight size={14}/></Link></div><button className="lp-menu" onClick={()=>setMenuOpen(v=>!v)} aria-label={menuOpen?'Close menu':'Open menu'} aria-expanded={menuOpen}>{menuOpen?<X/>:<Menu/>}</button></div></header>
+    <header className="lp-header"><div className="lp-header-inner"><Link to="/" aria-label="ALAD home"><AladLogo size={35}/></Link><nav id="landing-navigation" className={menuOpen?'open':''} aria-label="Main navigation"><a href="#product" onClick={close}>Product</a><a href="#capabilities" onClick={close}>Capabilities</a><a href="#how-it-works" onClick={close}>How it works</a><Link to="/sign-in" onClick={close}>Sign in</Link><Link to="/sign-up" onClick={close} className="lp-mobile-cta">Get started <ArrowRight size={14}/></Link></nav><div className="lp-header-actions"><Link to="/sign-in" className="lp-signin">Sign in</Link><Link to="/sign-up" className="lp-nav-cta">Get started <ArrowRight size={14}/></Link></div><button className="lp-menu" onClick={()=>setMenuOpen(v=>!v)} aria-label={menuOpen?'Close menu':'Open menu'} aria-expanded={menuOpen} aria-controls="landing-navigation">{menuOpen?<X/>:<Menu/>}</button></div></header>
     <main>
       <section className="lp-hero" id="product"><div className="lp-hero-inner"><div className="lp-hero-copy"><span className="lp-eyebrow">YOUR PERSONAL INTELLIGENCE</span><h1>Your day, with<br/><em>more intelligence.</em></h1><p>ALAD is one place to think, plan, remember and get things done. Bring conversations, tasks, notes and reminders into a calmer workspace that moves with your day.</p><div className="lp-actions"><Link to="/sign-up" className="lp-primary">Get started <ArrowRight size={16}/></Link><a href="#capabilities" className="lp-secondary">Explore ALAD</a></div><small className="lp-privacy"><Check size={13}/> Your workspace, your context, your control.</small></div><div className="lp-hero-preview"><ProductPreview/><small>Illustrative preview of the ALAD workspace</small></div></div></section>
       <section className="lp-benefits">{features.map(({icon:Icon,title,text})=><div key={title}><span><Icon size={18}/></span><b>{title}</b><small>{text}</small></div>)}</section>

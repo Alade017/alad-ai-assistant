@@ -1,0 +1,134 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { CalendarEvent, Note, Reminder, Task } from '../types/domain'
+import { mockCalendarService } from './mockAdapters'
+import { mockNotesService, mockReminderService, mockTaskService } from './mockServices'
+import type { StorageEnvelope } from './localStorageRepository'
+
+const taskKey = 'alad.user.records.tasks'
+const noteKey = 'alad.user.records.notes'
+const reminderKey = 'alad.user.records.reminders'
+const calendarKey = 'alad.user.records.calendar'
+
+const task: Task = {
+  id: 'task-existing',
+  title: 'Existing task',
+  category: 'Work',
+  priority: 'Medium',
+  dueDate: '2027-01-05',
+  completed: false,
+}
+
+const note: Note = {
+  id: 'note-existing',
+  title: 'Existing note',
+  content: 'Preserve this note.',
+  category: 'Work',
+  tags: ['review'],
+  pinned: false,
+  updatedAt: '2027-01-01T00:00:00.000Z',
+}
+
+const reminder: Reminder = {
+  id: 'reminder-existing',
+  title: 'Existing reminder',
+  date: '2027-01-05',
+  time: '09:00',
+  repeat: 'None',
+  completed: false,
+}
+
+const event: CalendarEvent = {
+  id: 'event-existing',
+  title: 'Existing event',
+  date: '2027-01-05',
+  time: '10:00',
+  duration: '60 minutes',
+  color: 'blue',
+}
+
+function storeEnvelope<T>(key: string, value: T) {
+  const envelope: StorageEnvelope<T> = { schemaVersion: 1, updatedAt: new Date().toISOString(), value }
+  localStorage.setItem(key, JSON.stringify(envelope))
+}
+
+type MutationResult = { ok: boolean; error?: { code: string } }
+
+async function expectReadFailureWithoutWrite(key: string, mutate: () => Promise<MutationResult>) {
+  const originalRaw = localStorage.getItem(key)
+  if (originalRaw === null) throw new Error(`Expected seeded storage for ${key}`)
+
+  const originalGetItem = Storage.prototype.getItem
+  const readSpy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, requestedKey: string) {
+    if (requestedKey === key) throw new DOMException('Storage read blocked.', 'SecurityError')
+    return originalGetItem.call(this, requestedKey)
+  })
+  const writeSpy = vi.spyOn(Storage.prototype, 'setItem')
+
+  try {
+    const result = await mutate()
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.error?.code).toBe('STORAGE_UNAVAILABLE')
+    expect(writeSpy).not.toHaveBeenCalled()
+  } finally {
+    readSpy.mockRestore()
+    writeSpy.mockRestore()
+  }
+
+  expect(localStorage.getItem(key)).toBe(originalRaw)
+}
+
+beforeEach(() => {
+  localStorage.clear()
+})
+
+function testMutationReadFailures<T>(
+  label: string,
+  key: string,
+  seed: T,
+  operations: {
+    create: () => Promise<MutationResult>
+    update: () => Promise<MutationResult>
+    remove: () => Promise<MutationResult>
+  },
+) {
+  describe(`${label} failed-read protection`, () => {
+    it('does not create after the collection read fails', async () => {
+      storeEnvelope(key, [seed])
+      await expectReadFailureWithoutWrite(key, operations.create)
+    })
+
+    it('does not update after the collection read fails', async () => {
+      storeEnvelope(key, [seed])
+      await expectReadFailureWithoutWrite(key, operations.update)
+    })
+
+    it('does not delete after the collection read fails', async () => {
+      storeEnvelope(key, [seed])
+      await expectReadFailureWithoutWrite(key, operations.remove)
+    })
+  })
+}
+
+testMutationReadFailures('Tasks', taskKey, task, {
+  create: () => mockTaskService.createTask({ title: 'New task', category: 'Work', priority: 'Low', dueDate: '2027-01-06', completed: false }),
+  update: () => mockTaskService.updateTask({ ...task, title: 'Changed task' }),
+  remove: () => mockTaskService.deleteTask(task.id),
+})
+
+testMutationReadFailures('Notes', noteKey, note, {
+  create: () => mockNotesService.createNote({ title: 'New note', content: 'New content', category: 'Work', tags: [], pinned: false, updatedAt: '2027-01-01T00:00:00.000Z' }),
+  update: () => mockNotesService.updateNote({ ...note, title: 'Changed note' }),
+  remove: () => mockNotesService.deleteNote(note.id),
+})
+
+testMutationReadFailures('Reminders', reminderKey, reminder, {
+  create: () => mockReminderService.createReminder({ title: 'New reminder', date: '2027-01-06', time: '11:00', repeat: 'None', completed: false }),
+  update: () => mockReminderService.updateReminder({ ...reminder, title: 'Changed reminder' }),
+  remove: () => mockReminderService.deleteReminder(reminder.id),
+})
+
+testMutationReadFailures('Calendar', calendarKey, event, {
+  create: () => mockCalendarService.createEvent({ title: 'New event', date: '2027-01-06', time: '11:00', duration: '30 minutes', color: 'violet' }),
+  update: () => mockCalendarService.updateEvent({ ...event, title: 'Changed event' }),
+  remove: () => mockCalendarService.deleteEvent(event.id),
+})

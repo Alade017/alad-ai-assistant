@@ -39,10 +39,32 @@ export function AppShell({ children }: AppShellProps) {
   const { sidebarCollapsed, mobileMenuOpen, toggleSidebar, setMobileMenuOpen } = useUIStore()
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const searchResults = navigationItems.filter((item) => (item.label + ' ' + item.group).toLowerCase().includes(searchQuery.trim().toLowerCase()))
   const profile = getProfile()
   const initials = profile.name === 'Guest' ? 'G' : profile.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
   useEffect(() => setMobileMenuOpen(false), [location.pathname, setMobileMenuOpen])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen(true)
+      }
+      if (event.key === 'Escape') {
+        setSearchOpen(false)
+        setSearchQuery('')
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  const openSearchResult = (path: string) => {
+    navigate(path)
+    setSearchOpen(false)
+    setSearchQuery('')
+  }
 
   const pageTitle = pageTitles[location.pathname] ?? 'Assistant'
 
@@ -103,8 +125,9 @@ export function AppShell({ children }: AppShellProps) {
                     } ${isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`
                   }
                   title={sidebarCollapsed ? item.label : undefined}
+                  aria-label={sidebarCollapsed ? item.label : undefined}
                 >
-                  <Icon size={18} strokeWidth={1.8} />
+                  <Icon size={18} strokeWidth={1.8} className="shrink-0" />
                   {!sidebarCollapsed && <span>{item.label}</span>}
                 </NavLink>
               )
@@ -198,9 +221,14 @@ export function AppShell({ children }: AppShellProps) {
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
                     onKeyDown={(event) => {
-                      if (event.key === 'Escape') setSearchOpen(false)
+                      if (event.key === 'Escape') {
+                        setSearchOpen(false)
+                        setSearchQuery('')
+                      }
+                      if (event.key === 'Enter' && searchResults[0]) openSearchResult(searchResults[0].path)
                     }}
-                    placeholder="Search workspace"
+                    aria-label="Search workspace pages"
+                    placeholder="Search pages and tools"
                     className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
                   />
                   {searchQuery && (
@@ -216,9 +244,23 @@ export function AppShell({ children }: AppShellProps) {
                   className="flex h-9 w-48 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-left text-sm text-slate-400 hover:border-slate-300"
                 >
                   <Search size={15} />
-                  <span>Search</span>
-                  <span className="ml-auto rounded border border-slate-200 px-1.5 py-0.5 text-[10px]">⌘K</span>
+                  <span>Search workspace</span>
+                  <span className="ml-auto rounded border border-slate-200 px-1.5 py-0.5 text-[10px]">Ctrl K</span>
                 </button>
+              )}
+              {searchOpen && searchQuery.trim() && (
+                <div className="absolute right-0 top-11 z-50 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl" role="list" aria-label="Workspace search results">
+                  {searchResults.length ? searchResults.map((item) => {
+                    const Icon = item.icon
+                    return (
+                      <button key={item.path} type="button" role="listitem" onClick={() => openSearchResult(item.path)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-slate-700 transition hover:bg-blue-50 hover:text-blue-700">
+                        <Icon size={15} className="shrink-0 text-slate-400" />
+                        <span className="flex-1">{item.label}</span>
+                        <span className="text-[10px] text-slate-400">{item.group}</span>
+                      </button>
+                    )
+                  }) : <p className="px-3 py-2 text-xs text-slate-500">No matching workspace pages.</p>}
+                </div>
               )}
             </div>
 

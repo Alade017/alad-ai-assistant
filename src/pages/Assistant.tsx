@@ -184,7 +184,7 @@ export function Assistant() {
           >
             <Plus size={16} /> New chat
           </button>
-          <div className="mt-3 flex h-9 items-center gap-2 rounded-lg px-2 text-slate-400">
+          <div className="mt-3 flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-slate-400 transition focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50">
             <Search size={14} />
             <input
               value={search}
@@ -218,7 +218,7 @@ export function Assistant() {
               <button
                 type="button"
                 onClick={() => beginRename(conversation.id, conversation.title)}
-                className="mr-1 grid h-7 w-7 place-items-center rounded-lg text-slate-400 opacity-0 transition hover:bg-slate-100 hover:text-blue-600 group-hover:opacity-100 focus-visible:opacity-100"
+                className="mr-1 grid h-8 w-8 place-items-center rounded-lg text-slate-400 opacity-0 transition hover:bg-slate-100 hover:text-blue-600 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
                 aria-label={`Rename ${conversation.title}`}
               >
                 <ChevronDown size={13} />
@@ -227,7 +227,7 @@ export function Assistant() {
                 <button
                   type="button"
                   onClick={() => { setDeleteError(null); setDeleteId(conversation.id) }}
-                  className="mr-2 grid h-7 w-7 place-items-center rounded-lg text-slate-400 opacity-0 transition hover:bg-slate-100 hover:text-red-500 group-hover:opacity-100 focus-visible:opacity-100"
+                  className="mr-2 grid h-8 w-8 place-items-center rounded-lg text-slate-400 opacity-0 transition hover:bg-slate-100 hover:text-red-500 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
                   aria-label={`Delete ${conversation.title}`}
                 >
                   <Trash2 size={13} />
@@ -259,7 +259,7 @@ export function Assistant() {
               <p className="mt-2 text-sm text-slate-500">Turn ideas into clear plans, decisions, and next steps.</p>
               <div className="mt-7 grid gap-2 text-left sm:grid-cols-2">
                 {['Create a focused weekly plan', 'Review my project priorities', 'Draft a clear project brief', 'Explain a piece of code'].map((prompt) => (
-                  <button key={prompt} type="button" onClick={() => setDraft(prompt)} className="rounded-xl border border-slate-200 bg-white p-3.5 text-sm font-medium text-slate-600 transition hover:border-blue-200 hover:bg-blue-50/50 focus-visible:outline-offset-2">{prompt}</button>
+                  <button key={prompt} type="button" onClick={() => setDraft(prompt)} className="rounded-xl border border-slate-200 bg-white p-3.5 text-sm font-medium text-slate-600 transition hover:border-blue-200 hover:bg-blue-50/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">{prompt}</button>
                 ))}
               </div>
             </motion.div>
@@ -284,8 +284,8 @@ export function Assistant() {
                       {message.role === 'user' && <p className="mt-1.5 text-right text-[10px] text-slate-400">{message.timestamp}</p>}
                       {message.role === 'assistant' && message.id === latestRegenerableMessageId && message.status === 'complete' && message.content && (
                         <div className="mt-2 flex items-center gap-1 text-slate-400">
-                          <button type="button" onClick={() => void navigator.clipboard?.writeText(message.content)} className="grid h-7 w-7 place-items-center rounded-lg transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-offset-2" aria-label="Copy response"><Copy size={13} /></button>
-                          <button type="button" onClick={() => void regenerate()} className="grid h-7 w-7 place-items-center rounded-lg transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-offset-2" aria-label="Regenerate response"><RefreshCw size={13} /></button>
+                          <button type="button" onClick={() => void navigator.clipboard?.writeText(message.content)} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100" aria-label="Copy response"><Copy size={13} /></button>
+                          <button type="button" onClick={() => void regenerate()} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100" aria-label="Regenerate response"><RefreshCw size={13} /></button>
                         </div>
                       )}
                     </div>
@@ -296,7 +296,7 @@ export function Assistant() {
               {activeInteraction === 'failed' && activeError && (
                 <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   <p>{activeError}</p>
-                  <button type="button" onClick={() => void regenerate()} className="mt-2 flex h-8 items-center gap-2 rounded-lg bg-white px-3 text-xs font-semibold text-red-700 ring-1 ring-red-200 transition hover:bg-red-100 focus-visible:outline-offset-2"><RefreshCw size={13} /> Retry</button>
+                  <button type="button" onClick={() => void regenerate()} className="mt-2 flex h-9 items-center gap-2 rounded-lg bg-white px-3 text-xs font-semibold text-red-700 ring-1 ring-red-200 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100"><RefreshCw size={13} /> Retry</button>
                 </div>
               )}
 
@@ -344,9 +344,9 @@ export function Assistant() {
                 <p className="mt-1 text-[10px] text-slate-400">Enter to send · Shift + Enter for a new line</p>
               </div>
               {isGenerating ? (
-                <button type="button" onClick={() => active && void conversationManager.cancel(active.id)} className="flex h-8 items-center gap-2 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white" aria-label="Stop response"><Square size={12} fill="currentColor" /> Stop</button>
+                <button type="button" onClick={() => active && void conversationManager.cancel(active.id)} className="flex h-9 items-center gap-2 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white transition hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300" aria-label="Stop response"><Square size={12} fill="currentColor" /> Stop</button>
               ) : (
-                <button type="button" onClick={() => void sendMessage()} disabled={!active || !draft.trim()} className="grid h-9 w-9 place-items-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none" aria-label="Send message"><Send size={15} /></button>
+                <button type="button" onClick={() => void sendMessage()} disabled={!active || !draft.trim()} className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none" aria-label="Send message"><Send size={15} /></button>
               )}
             </div>
           </div>
@@ -355,28 +355,29 @@ export function Assistant() {
       </section>
 
       {renameId && (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/25 p-4" role="dialog" aria-modal="true" aria-label="Rename conversation">
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/25 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="assistant-rename-title">
           <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
-            <h2 className="text-base font-bold text-slate-950">Rename conversation</h2>
-            <input value={renameValue} onChange={(event) => setRenameValue(event.target.value)} className="mt-4 h-10 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-blue-300" />
+            <h2 id="assistant-rename-title" className="text-base font-bold text-slate-950">Rename conversation</h2>
+            <label className="sr-only" htmlFor="assistant-rename-input">Conversation title</label>
+            <input id="assistant-rename-input" value={renameValue} onChange={(event) => setRenameValue(event.target.value)} className="mt-4 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50 focus-visible:ring-4 focus-visible:ring-blue-100" />
             {renameError && <p role="alert" className="mt-2 text-sm text-red-600">{renameError}</p>}
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" disabled={renamePending} onClick={() => { setRenameId(null); setRenameError(null) }} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 disabled:opacity-50">Cancel</button>
-              <button type="button" disabled={renamePending} onClick={() => void confirmRename()} className="h-9 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white disabled:opacity-50">{renamePending ? 'Saving…' : 'Save'}</button>
+              <button type="button" disabled={renamePending} onClick={() => { setRenameId(null); setRenameError(null) }} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:opacity-50">Cancel</button>
+              <button type="button" disabled={renamePending} onClick={() => void confirmRename()} className="h-9 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:opacity-50">{renamePending ? 'Saving…' : 'Save'}</button>
             </div>
           </div>
         </div>
       )}
 
       {deleteId && (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/25 p-4" role="dialog" aria-modal="true" aria-label="Delete conversation">
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/25 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="assistant-delete-title" aria-describedby="assistant-delete-description">
           <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
-            <h2 className="text-base font-bold text-slate-950">Delete conversation?</h2>
-            <p className="mt-2 text-sm text-slate-500">This removes the conversation and its messages from this browser.</p>
+            <h2 id="assistant-delete-title" className="text-base font-bold text-slate-950">Delete conversation?</h2>
+            <p id="assistant-delete-description" className="mt-2 text-sm text-slate-500">This removes the conversation and its messages from this browser.</p>
             {deleteError && <p role="alert" className="mt-2 text-sm text-red-600">{deleteError}</p>}
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" disabled={deletePending} onClick={() => { setDeleteId(null); setDeleteError(null) }} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 disabled:opacity-50">Cancel</button>
-              <button type="button" disabled={deletePending} onClick={() => void confirmDelete()} className="h-9 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white disabled:opacity-50">{deletePending ? 'Deleting…' : 'Delete'}</button>
+              <button type="button" disabled={deletePending} onClick={() => { setDeleteId(null); setDeleteError(null) }} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:opacity-50">Cancel</button>
+              <button type="button" disabled={deletePending} onClick={() => void confirmDelete()} className="h-9 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100 disabled:opacity-50">{deletePending ? 'Deleting…' : 'Delete'}</button>
             </div>
           </div>
         </div>

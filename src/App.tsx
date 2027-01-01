@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { LandingPage } from './pages/LandingPage'
@@ -13,7 +13,6 @@ import { DeveloperTools } from './pages/DeveloperTools'
 import { Settings } from './pages/Settings'
 import { Conversations } from './pages/Conversations'
 import { Memory } from './pages/Memory'
-import { AuthPage } from './pages/AuthPage'
 
 function WorkspaceRoutes() {
   return (
@@ -40,8 +39,8 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route path="/sign-in" element={<AuthPage mode="sign-in" />} />
-      <Route path="/sign-up" element={<AuthPage mode="sign-up" />} />
+      <Route path="/sign-in" element={<Navigate to="/assistant" replace />} />
+      <Route path="/sign-up" element={<Navigate to="/assistant" replace />} />
       <Route path="/*" element={<WorkspaceRoutes />} />
     </Routes>
   )

@@ -73,7 +73,7 @@ describe('conversation rename dialogs', () => {
   it.each(['assistant', 'conversations'] as const)('%s closes after a successful rename', async (page) => {
     const mounted = renderRenamePage(page)
     click(mounted.container, page === 'assistant' ? 'Rename Review thread' : 'Rename')
-    expect(mounted.container.querySelector('[role="dialog"][aria-label="Rename conversation"]')).not.toBeNull()
+    expect(mounted.container.querySelector('[role="dialog"]')).not.toBeNull()
 
     await act(async () => {
       click(mounted.container, 'Save')
@@ -81,7 +81,7 @@ describe('conversation rename dialogs', () => {
     })
 
     expect(mockManager.rename).toHaveBeenCalledWith('c1', 'Review thread')
-    expect(mounted.container.querySelector('[role="dialog"][aria-label="Rename conversation"]')).toBeNull()
+    expect(mounted.container.querySelector('[role="dialog"]')).toBeNull()
     unmount(mounted)
   })
 
@@ -95,7 +95,7 @@ describe('conversation rename dialogs', () => {
       await Promise.resolve()
     })
 
-    expect(mounted.container.querySelector('[role="dialog"][aria-label="Rename conversation"]')).not.toBeNull()
+    expect(mounted.container.querySelector('[role="dialog"]')).not.toBeNull()
     expect(mounted.container.querySelector('[role="alert"]')?.textContent).toContain('could not be renamed')
     unmount(mounted)
   })

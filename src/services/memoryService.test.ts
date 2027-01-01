@@ -237,4 +237,61 @@ describe('mock Memory service', () => {
     expect(localStorage.getItem(memoryKey)).toBe(corruptRaw)
     expect(localStorage.getItem(backupKey!)).toBe(corruptRaw)
   })
+  it('does not overwrite an existing corrupt backup when a generated key collides', async () => {
+    const invalid = { ...baseMemory, category: 'Unsupported category' }
+    const originalRaw = JSON.stringify({ schemaVersion: 2, updatedAt: new Date().toISOString(), value: [invalid] })
+    const collisionKey = `${memoryKey}.corrupt.123.00000000-0000-4000-8000-000000000001`
+    localStorage.setItem(memoryKey, originalRaw)
+    localStorage.setItem(collisionKey, 'previous recovery payload')
+    const dateSpy = vi.spyOn(Date, 'now').mockReturnValue(123)
+    const uuidSpy = vi.spyOn(crypto, 'randomUUID').mockReturnValue('00000000-0000-4000-8000-000000000001')
+
+    const result = await mockMemoryService.getMemories()
+
+    dateSpy.mockRestore()
+    uuidSpy.mockRestore()
+    const backupKeys = Object.keys(localStorage).filter((key) => key.startsWith(`${memoryKey}.corrupt.`))
+    const matchingBackup = backupKeys.find((key) => localStorage.getItem(key) === originalRaw)
+
+    expect(result.ok).toBe(false)
+    expect(localStorage.getItem(collisionKey)).toBe('previous recovery payload')
+    expect(matchingBackup).toBeTruthy()
+    expect(matchingBackup).not.toBe(collisionKey)
+    expect(localStorage.getItem(memoryKey)).toBe(originalRaw)
+  })
+
+  it('reuses the existing backup on repeated reads of the same corrupt payload', async () => {
+    const invalid = { ...baseMemory, category: 'Unsupported category' }
+    const originalRaw = JSON.stringify({ schemaVersion: 2, updatedAt: new Date().toISOString(), value: [invalid] })
+    localStorage.setItem(memoryKey, originalRaw)
+
+    const first = await mockMemoryService.getMemories()
+    const second = await mockMemoryService.getMemories()
+    const backupKeys = Object.keys(localStorage).filter((key) => key.startsWith(`${memoryKey}.corrupt.`))
+
+    expect(first.ok).toBe(false)
+    expect(second.ok).toBe(false)
+    expect(backupKeys).toHaveLength(1)
+    expect(localStorage.getItem(backupKeys[0])).toBe(originalRaw)
+    expect(localStorage.getItem(memoryKey)).toBe(originalRaw)
+  })
+
+  it('does not replace corrupt source data when its recovery backup cannot be written', async () => {
+    const corruptRaw = '{invalid memory payload'
+    localStorage.setItem(memoryKey, corruptRaw)
+    const originalSetItem = Storage.prototype.setItem
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key.startsWith(`${memoryKey}.corrupt.`)) throw new DOMException('quota', 'QuotaExceededError')
+      return originalSetItem.call(this, key, value)
+    })
+
+    const result = await mockMemoryService.getMemories()
+    setItemSpy.mockRestore()
+
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.error.code).toBe('CORRUPT_STORAGE')
+    expect(localStorage.getItem(memoryKey)).toBe(corruptRaw)
+    expect(Object.keys(localStorage).some((key) => key.startsWith(`${memoryKey}.corrupt.`))).toBe(false)
+  })
+
 })

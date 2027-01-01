@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
@@ -20,10 +20,10 @@ const capabilities = [
   { tag: 'PRODUCTIVITY', title: 'Tasks, calendar, notes and reminders in one calm workspace.', text: 'Move between planning and doing without scattering your day across disconnected tools. Your everyday work stays easy to return to.', bullets: ['Track tasks and simple priorities', 'Keep notes beside the work they support', 'See calendar events and reminders together'], icon: CalendarDays, visual: 'productivity' },
 ]
 function ProductPreview() {
-  return <div className="lp-window">
+  return <div className="lp-window" aria-hidden="true">
     <div className="lp-windowbar"><span className="lp-dots"><i/><i/><i/></span><span className="lp-address">✦ &nbsp; ALAD / workspace</span><span className="lp-avatar">A</span></div>
     <div className="lp-workspace">
-      <aside className="lp-sidebar"><AladLogo size={25}/><button><Sparkles size={13}/> New conversation</button><small>WORKSPACE</small><span className="selected"><MessageCircle/> Assistant</span><span><MessagesSquare/> Conversations</span><span><Check/> Tasks</span><span><CalendarDays/> Calendar</span><span><FileText/> Notes</span><span><FolderClosed/> Files</span><div className="lp-side-memory"><BrainCircuit/> Memory</div></aside>
+      <aside className="lp-sidebar"><AladLogo size={25}/><span className="lp-preview-action"><Sparkles size={13}/> New conversation</span><small>WORKSPACE</small><span className="selected"><MessageCircle/> Assistant</span><span><MessagesSquare/> Conversations</span><span><Check/> Tasks</span><span><CalendarDays/> Calendar</span><span><FileText/> Notes</span><span><FolderClosed/> Files</span><div className="lp-side-memory"><BrainCircuit/> Memory</div></aside>
       <div className="lp-main"><div className="lp-welcome"><small>YOUR WORKSPACE</small><h3>Good morning</h3><p>What would you like to make progress on?</p></div><div className="lp-chat"><div className="lp-user">Help me make a clear plan for the week.</div><div className="lp-answer"><AladSymbol size={23}/><div><b>Let's shape your week.</b><p>Start with the outcomes that matter, then give each one a realistic next step.</p>{['Set your priorities','Make room for the work','Keep the next step visible'].map((v,i)=><div className="lp-plan" key={v}><em>0{i+1}</em><span><b>{v}</b><small>{['Choose the three outcomes that matter most.','Put focused time around each priority.','Capture follow-ups as tasks or reminders.'][i]}</small></span></div>)}</div></div><div className="lp-input">Ask ALAD anything… <span><ArrowRight size={14}/></span></div></div><div className="lp-mini-grid"><div><small>TASKS</small><b>Plan the week</b><span>Next step · Today</span></div><div><small>CALENDAR</small><b>Focus time</b><span>Tomorrow · 10:00</span></div></div></div>
       <aside className="lp-agenda"><small>YOUR DAY</small>{[['Review priorities','09:00 · Task'],['Project planning','11:30 · Calendar'],['Send the follow-up','15:00 · Reminder']].map(([a,b])=><div className="lp-agenda-row" key={a}><i/><span><b>{a}</b><small>{b}</small></span></div>)}<div className="lp-memory"><BrainCircuit/><b>Memory</b><small>Your saved context stays close to your conversations.</small></div></aside>
     </div>
@@ -36,9 +36,17 @@ function CapabilityCard({ item, index }: { item: typeof capabilities[number]; in
 export function LandingPage() {
   const [menuOpen,setMenuOpen]=useState(false)
   const close=()=>setMenuOpen(false)
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
   return <div className="alad-landing">
     <div className="lp-announcement"><Sparkles size={13}/> Meet ALAD — your personal intelligence for everyday work. <a href="#product">Take a look <ArrowRight size={12}/></a></div>
-    <header className="lp-header"><div className="lp-header-inner"><Link to="/" aria-label="ALAD home"><AladLogo size={35}/></Link><nav className={menuOpen?'open':''}><a href="#product" onClick={close}>Product</a><a href="#capabilities" onClick={close}>Capabilities</a><a href="#how-it-works" onClick={close}>How it works</a><Link to="/sign-in" onClick={close}>Sign in</Link><Link to="/sign-up" onClick={close} className="lp-mobile-cta">Get started <ArrowRight size={14}/></Link></nav><div className="lp-header-actions"><Link to="/sign-in" className="lp-signin">Sign in</Link><Link to="/sign-up" className="lp-nav-cta">Get started <ArrowRight size={14}/></Link></div><button className="lp-menu" onClick={()=>setMenuOpen(v=>!v)} aria-label={menuOpen?'Close menu':'Open menu'} aria-expanded={menuOpen}>{menuOpen?<X/>:<Menu/>}</button></div></header>
+    <header className="lp-header"><div className="lp-header-inner"><Link to="/" aria-label="ALAD home"><AladLogo size={35}/></Link><nav id="landing-navigation" className={menuOpen?'open':''} aria-label="Main navigation"><a href="#product" onClick={close}>Product</a><a href="#capabilities" onClick={close}>Capabilities</a><a href="#how-it-works" onClick={close}>How it works</a><Link to="/assistant" onClick={close} className="lp-mobile-cta">Get started <ArrowRight size={14}/></Link></nav><div className="lp-header-actions"><Link to="/assistant" className="lp-signin">Open workspace</Link><Link to="/sign-up" className="lp-nav-cta">Get started <ArrowRight size={14}/></Link></div><button className="lp-menu" onClick={()=>setMenuOpen(v=>!v)} aria-label={menuOpen?'Close menu':'Open menu'} aria-expanded={menuOpen} aria-controls="landing-navigation">{menuOpen?<X/>:<Menu/>}</button></div></header>
     <main>
       <section className="lp-hero" id="product"><div className="lp-hero-inner"><div className="lp-hero-copy"><span className="lp-eyebrow">YOUR PERSONAL INTELLIGENCE</span><h1>Your day, with<br/><em>more intelligence.</em></h1><p>ALAD is one place to think, plan, remember and get things done. Bring conversations, tasks, notes and reminders into a calmer workspace that moves with your day.</p><div className="lp-actions"><Link to="/sign-up" className="lp-primary">Get started <ArrowRight size={16}/></Link><a href="#capabilities" className="lp-secondary">Explore ALAD</a></div><small className="lp-privacy"><Check size={13}/> Your workspace, your context, your control.</small></div><div className="lp-hero-preview"><ProductPreview/><small>Illustrative preview of the ALAD workspace</small></div></div></section>
       <section className="lp-benefits">{features.map(({icon:Icon,title,text})=><div key={title}><span><Icon size={18}/></span><b>{title}</b><small>{text}</small></div>)}</section>

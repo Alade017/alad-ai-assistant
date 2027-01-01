@@ -663,4 +663,51 @@ describe('ConversationManager', () => {
     expect(harness.getMessages('c1').find((message) => message.role === 'assistant')?.status).toBe('error')
     expect(harness.manager.getSnapshot().interactionByConversation.c1).toBe('failed')
   })
+
+  it('keeps the selected conversation and independent stream states when cancelling a background conversation', async () => {
+    const releases = new Map<string, () => void>()
+    const started = new Map<string, () => void>()
+    const startedPromises = new Map<string, Promise<void>>()
+    for (const id of ['c1', 'c2']) {
+      startedPromises.set(id, new Promise<void>((resolve) => started.set(id, resolve)))
+    }
+    const harness = makeHarness(async function* (requestId) {
+      const conversationId = harness.streamRequests.length === 1 ? 'c1' : 'c2'
+      started.get(conversationId)?.()
+      await new Promise<void>((resolve) => releases.set(conversationId, resolve))
+      yield { type: 'complete', messageId: requestId }
+    })
+    harness.setCancelHandler((requestId) => {
+      const index = harness.streamRequests.findIndex((request) => request.requestId === requestId)
+      if (index === 0) releases.get('c1')?.()
+    })
+
+    await harness.manager.load()
+    const first = harness.manager.send('c1', 'background conversation request')
+    await startedPromises.get('c1')
+    expect(harness.manager.getSnapshot().activeId).toBe('c1')
+
+    harness.manager.open('c2')
+    const second = harness.manager.send('c2', 'selected conversation request')
+    await startedPromises.get('c2')
+    expect(harness.manager.getSnapshot().activeId).toBe('c2')
+    expect(harness.manager.getSnapshot().interactionByConversation.c1).toBe('streaming')
+    expect(harness.manager.getSnapshot().interactionByConversation.c2).toBe('streaming')
+
+    expect(await harness.manager.cancel('c1')).toBe(true)
+    await first
+    expect(harness.manager.getSnapshot().activeId).toBe('c2')
+    expect(harness.manager.getSnapshot().interactionByConversation.c1).toBe('cancelled')
+    expect(harness.manager.getSnapshot().interactionByConversation.c2).toBe('streaming')
+    expect(harness.getMessages('c1').find((message) => message.role === 'assistant')?.status).toBe('cancelled')
+
+    harness.manager.open('c1')
+    expect(harness.manager.getSnapshot().interactionByConversation.c1).toBe('cancelled')
+    harness.manager.open('c2')
+    releases.get('c2')?.()
+    expect(await second).toBe(true)
+    expect(harness.manager.getSnapshot().activeId).toBe('c2')
+    expect(harness.manager.getSnapshot().interactionByConversation.c2).toBe('completed')
+    expect(harness.getMessages('c2').find((message) => message.role === 'assistant')?.status).toBe('complete')
+  })
 })

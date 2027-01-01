@@ -8,7 +8,6 @@ import {
   Clock3,
   FileText,
   MessageSquareText,
-  Mic,
   Phone,
   Plus,
   ReceiptText,
@@ -43,25 +42,26 @@ export function Dashboard() {
             <p className="text-sm font-medium text-slate-500">{today}</p>
             <h2 className="mt-1 text-[26px] font-bold tracking-tight text-slate-950 sm:text-[30px]">{greeting}{profile.name !== 'Guest' ? `, ${profile.name.split(' ')[0]}` : ''}</h2>
           </div>
-          <button type="button" onClick={() => navigate('/tasks')} className="hidden h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 sm:flex">
-            <Plus size={16} /> Add task
+          <button type="button" onClick={() => navigate('/tasks')} className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-offset-2 sm:h-10 sm:gap-2 sm:px-3.5 sm:text-sm"
+            aria-label="Add task">
+            <Plus size={16} /> <span className="hidden sm:inline">Add task</span>
           </button>
         </div>
 
-        <section className="mb-5 grid gap-4 overflow-hidden rounded-2xl border border-blue-100 bg-white p-5 shadow-sm md:grid-cols-[1fr_auto] md:items-center md:p-6">
+        <section className="mb-5 grid gap-4 overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-br from-white via-white to-blue-50/70 p-5 shadow-sm md:grid-cols-[1fr_auto] md:items-center md:p-6">
           <div className="flex items-start gap-4">
             <span className="hidden h-12 w-12 shrink-0 place-items-center rounded-2xl border border-blue-100 bg-white shadow-sm sm:grid"><AladSymbol size={38} /></span>
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-600">Ask ALAD</p>
               <h3 className="mt-1 text-lg font-bold text-slate-950">What would you like to accomplish?</h3>
-              <button type="button" onClick={() => navigate('/assistant')} className="mt-4 flex h-11 w-full items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 text-left text-sm text-slate-400 hover:border-blue-200 md:w-[470px]">
+              <button type="button" onClick={() => navigate('/assistant')} className="group mt-4 flex h-11 w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-left text-sm text-slate-500 shadow-sm transition hover:border-blue-200 hover:bg-blue-50/50 focus-visible:outline-offset-2 md:w-[470px]">
                 <MessageSquareText size={17} />
                 <span>Ask about a task, plan, or document…</span>
-                <Mic size={16} className="ml-auto" />
+                <ArrowRight size={16} className="ml-auto text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
               </button>
             </div>
           </div>
-          <button type="button" onClick={() => navigate('/assistant')} className="hidden h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 md:flex">
+          <button type="button" onClick={() => navigate('/assistant')} className="hidden h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-offset-2 md:flex">
             Open assistant <ArrowRight size={16} />
           </button>
         </section>
@@ -99,7 +99,7 @@ export function Dashboard() {
                   {dashboardReminders.map((reminder) => {
                     const Icon = reminderIcons[reminder.icon as keyof typeof reminderIcons]
                     return (
-                      <button key={reminder.id} type="button" onClick={() => navigate('/reminders')} className="flex w-full items-center gap-3 text-left">
+                      <button key={reminder.id} type="button" onClick={() => navigate('/reminders')} className="flex w-full items-center gap-3 rounded-xl px-1.5 py-1.5 text-left transition hover:bg-slate-50 focus-visible:outline-offset-2">
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-50 text-slate-500"><Icon size={16} /></span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium text-slate-800">{reminder.title}</span>
@@ -125,7 +125,7 @@ export function Dashboard() {
               <div className="mb-4 flex items-center justify-between"><h3 className="font-bold text-slate-950">Recent conversations</h3><button type="button" onClick={() => navigate('/conversations')} className="text-xs font-semibold text-blue-600">View all</button></div>
               <div className="space-y-1">
                 {dashboardConversations.map((conversation) => (
-                  <button key={conversation.id} type="button" onClick={() => navigate('/assistant')} className="flex w-full items-start gap-3 rounded-xl px-1 py-2.5 text-left hover:bg-slate-50">
+                  <button key={conversation.id} type="button" onClick={() => navigate('/assistant')} className="flex w-full items-start gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-slate-50 focus-visible:outline-offset-2">
                     <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-600"><MessageSquareText size={15} /></span>
                     <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-slate-800">{conversation.title}</span><span className="mt-0.5 block truncate text-[11px] text-slate-400">{conversation.preview}</span></span>
                     <span className="text-[10px] text-slate-400">{conversation.time}</span>
@@ -141,7 +141,7 @@ export function Dashboard() {
                   ['New task', Plus, '/tasks'], ['New note', FileText, '/notes'], ['Schedule', CalendarDays, '/calendar'], ['Ask assistant', Sparkles, '/assistant'],
                 ].map(([label, Icon, path]) => {
                   const ActionIcon = Icon as typeof Plus
-                  return <button key={label as string} type="button" onClick={() => navigate(path as string)} className="flex h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"><ActionIcon size={17} />{label as string}</button>
+                  return <button key={label as string} type="button" onClick={() => navigate(path as string)} className="flex h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-offset-2"><ActionIcon size={17} />{label as string}</button>
                 })}
               </div>
             </section>

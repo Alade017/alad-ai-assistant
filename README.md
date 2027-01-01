@@ -4,7 +4,7 @@
 -->
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/Alade017/alad-ai-assistant/feat/premium-landing-page/public/brand/alad-logo.svg" alt="ALAD — Your Personal Intelligence" width="260" />
+  <img src="public/brand/alad-logo.png" alt="ALAD — Your Personal Intelligence" width="260" />
 
   <h3>Your Personal Intelligence</h3>
   <p>A focused workspace for thinking clearly, organising your day, and moving ideas into action.</p>

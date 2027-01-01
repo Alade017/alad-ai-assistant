@@ -2,12 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ChevronDown,
+  ArrowUpRight,
+  ArrowUp,
+  CalendarDays,
+  Code2,
   Copy,
+  FileText,
+  ListChecks,
   Plus,
   Menu,
   RefreshCw,
   Search,
-  Send,
   Sparkles,
   Square,
   Trash2,
@@ -18,6 +23,32 @@ import { isChatMessage } from '../types/conversation'
 
 function displayText(value: unknown) {
   return typeof value === 'string' ? value : ''
+}
+
+function formatMessageTimestamp(value: string) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+
+  const now = new Date()
+  const isToday = date.getFullYear() === now.getFullYear()
+    && date.getMonth() === now.getMonth()
+    && date.getDate() === now.getDate()
+
+  if (isToday) {
+    return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date)
+  }
+
+  const dateOptions: Intl.DateTimeFormatOptions = date.getFullYear() === now.getFullYear()
+    ? { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
+    : { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }
+  return new Intl.DateTimeFormat(undefined, dateOptions).format(date)
+}
+
+function describeMessageTimestamp(value: string) {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? 'Time unavailable'
+    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
 
 function inlineAssistantText(value: unknown) {
@@ -33,6 +64,13 @@ function inlineAssistantText(value: unknown) {
     return <span key={index}>{part}</span>
   })
 }
+
+const starterPrompts = [
+  { title: 'Plan my week', description: 'Set priorities and protect focus time.', prompt: 'Create a focused weekly plan', icon: CalendarDays },
+  { title: 'Review priorities', description: 'Sort urgent work from important work.', prompt: 'Review my project priorities', icon: ListChecks },
+  { title: 'Draft a project brief', description: 'Turn rough notes into a clear brief.', prompt: 'Draft a clear project brief', icon: FileText },
+  { title: 'Explain some code', description: 'Understand a snippet step by step.', prompt: 'Explain a piece of code', icon: Code2 },
+]
 
 export function AssistantContent({ content }: { content: unknown }) {
   const blocks = displayText(content).split(/```([\w]*)\n?/)
@@ -67,6 +105,7 @@ export function Assistant() {
   const [managerState, setManagerState] = useState<ConversationManagerState>(conversationManager.getSnapshot())
   const [draft, setDraft] = useState('')
   const [search, setSearch] = useState('')
+  const [composerMenuOpen, setComposerMenuOpen] = useState(false)
   const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false)
   const [renameId, setRenameId] = useState<string | null>(null)
   const [renameValue, setRenameValue] = useState('')
@@ -103,6 +142,15 @@ export function Assistant() {
       composerRef.current.style.overflowY = 'hidden'
     }
   }, [draft])
+
+  useEffect(() => {
+    if (!composerMenuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setComposerMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [composerMenuOpen])
 
   useEffect(() => {
     if (!mobileHistoryOpen) {
@@ -199,7 +247,16 @@ export function Assistant() {
     if (!active || !draft.trim() || isGenerating) return
     const text = draft
     const succeeded = await conversationManager.send(active.id, text)
-    if (succeeded) setDraft('')
+    if (succeeded) {
+      setDraft('')
+      setComposerMenuOpen(false)
+    }
+  }
+
+  const chooseStarterPrompt = (prompt: string) => {
+    setDraft(prompt)
+    setComposerMenuOpen(false)
+    composerRef.current?.focus()
   }
 
   const regenerate = async () => {
@@ -326,34 +383,41 @@ export function Assistant() {
         </div>
       </aside>
 
-      <section className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-800">
-            <button type="button" ref={mobileHistoryTriggerRef} onClick={() => setMobileHistoryOpen(true)} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-offset-2 md:hidden" aria-label="Open conversation history"><Menu size={17} /></button>
-            <Sparkles size={16} className="text-blue-600" /> ALAD Intelligence
-            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Demo</span>
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button type="button" ref={mobileHistoryTriggerRef} onClick={() => setMobileHistoryOpen(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 md:hidden" aria-label="Open conversation history"><Menu size={18} /></button>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-700"><Sparkles size={17} /></span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-slate-900">ALAD Intelligence</p>
+              <p className="truncate text-[10px] font-medium text-slate-400">Private conversation</p>
+            </div>
           </div>
-          <span className="hidden text-xs text-slate-400 sm:inline">Local demonstration</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-800"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />Local demo</span>
         </header>
 
         {!active ? (
           <div className="grid flex-1 place-items-center px-5"><button type="button" onClick={() => void conversationManager.create()} className="flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white"><Plus size={16} /> Start a conversation</button></div>
         ) : activeMessages.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center px-5 pb-16">
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-xl text-center">
-              <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-lg shadow-blue-100"><Sparkles size={21} /></span>
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5">
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="my-auto mx-auto w-full max-w-xl text-center">
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-blue-100 bg-blue-50 text-blue-700"><Sparkles size={21} /></span>
               <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-blue-600">ALAD Intelligence</p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950">How can I help you today?</h2>
-              <p className="mt-2 text-sm text-slate-500">Turn ideas into clear plans, decisions, and next steps.</p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950">What are we working through?</h2>
+              <p className="mt-2 text-sm text-slate-500">Start with a direction, then shape it into a useful answer.</p>
               <div className="mt-7 grid gap-2 text-left sm:grid-cols-2">
-                {['Create a focused weekly plan', 'Review my project priorities', 'Draft a clear project brief', 'Explain a piece of code'].map((prompt) => (
-                  <button key={prompt} type="button" onClick={() => setDraft(prompt)} className="rounded-xl border border-slate-200 bg-white p-3.5 text-sm font-medium text-slate-600 transition hover:border-blue-200 hover:bg-blue-50/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">{prompt}</button>
+                {starterPrompts.map(({ title, description, prompt, icon: Icon }) => (
+                  <button key={title} type="button" onClick={() => { setDraft(prompt); composerRef.current?.focus() }} className="group flex min-h-16 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-blue-200 hover:bg-blue-50/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 sm:min-h-20 sm:p-3.5">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-50 text-slate-500 transition group-hover:bg-white group-hover:text-blue-700 sm:h-10 sm:w-10"><Icon size={17} /></span>
+                    <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-700">{title}</span><span className="mt-1 block text-xs leading-4 text-slate-400">{description}</span></span>
+                    <ArrowUpRight size={15} className="shrink-0 text-slate-300 transition group-hover:text-blue-600" />
+                  </button>
                 ))}
               </div>
             </motion.div>
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6">
             <div className="mx-auto max-w-3xl space-y-6">
               <AnimatePresence initial={false}>
                 {activeMessages.map((message) => (
@@ -362,14 +426,14 @@ export function Assistant() {
                       {message.role === 'assistant' && (
                         <p className="mb-2 flex items-center gap-2 text-[11px] font-semibold text-slate-500">
                           <Sparkles size={13} className="text-blue-600" /> ALAD
-                          <span className="font-normal text-slate-400">· {message.timestamp}</span>
+                          <time dateTime={message.timestamp} title={describeMessageTimestamp(message.timestamp)} className="font-normal text-slate-400">· {formatMessageTimestamp(message.timestamp)}</time>
                         </p>
                       )}
                       <div className={`text-sm leading-6 ${message.role === 'user' ? 'rounded-2xl rounded-br-md bg-slate-900 px-4 py-3 text-white' : 'text-slate-700'}`}>
                         {message.role === 'assistant' ? <AssistantContent content={message.content} /> : <span className="whitespace-pre-wrap">{message.content}</span>}
                         {message.status === 'streaming' && message.role === 'assistant' && <span className="ml-1 inline-block h-4 w-1 animate-pulse rounded-full bg-blue-600 align-middle" />}
                       </div>
-                      {message.role === 'user' && <p className="mt-1.5 text-right text-[10px] text-slate-400">{message.timestamp}</p>}
+                      {message.role === 'user' && <p className="mt-1.5 text-right text-[10px] text-slate-400"><time dateTime={message.timestamp} title={describeMessageTimestamp(message.timestamp)}>{formatMessageTimestamp(message.timestamp)}</time></p>}
                       {message.role === 'assistant' && message.id === latestRegenerableMessageId && message.status === 'complete' && message.content && (
                         <div className="mt-2 flex items-center gap-1 text-slate-400">
                           <button type="button" onClick={() => void navigator.clipboard?.writeText(message.content)} className="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100" aria-label="Copy response"><Copy size={13} /></button>
@@ -400,7 +464,19 @@ export function Assistant() {
           {activeInteraction === 'preparing' ? 'Preparing response.' : activeInteraction === 'streaming' ? 'ALAD is responding.' : activeInteraction === 'completed' ? 'Response complete.' : activeInteraction === 'failed' ? 'Response failed.' : activeInteraction === 'cancelled' ? 'Response cancelled.' : ''}
         </p>
         <div className="shrink-0 px-4 pb-4 sm:px-6">
-          <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_8px_30px_rgba(15,23,42,0.07)] transition focus-within:border-blue-300 focus-within:shadow-[0_8px_34px_rgba(37,99,235,0.12)]">
+          <div className="relative mx-auto max-w-3xl rounded-[1.4rem] border border-slate-200 bg-white p-2.5 shadow-[0_8px_30px_rgba(15,23,42,0.07)] transition focus-within:border-blue-300 focus-within:shadow-[0_8px_34px_rgba(37,99,235,0.12)] sm:p-3">
+            {composerMenuOpen && (
+              <div id="composer-prompt-menu" role="group" aria-label="Starter prompts" className="absolute bottom-[calc(100%+0.6rem)] left-0 z-30 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                <p className="px-2.5 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Start with a prompt</p>
+                {starterPrompts.map(({ title, prompt, icon: Icon }) => (
+                  <button key={title} type="button" onClick={() => chooseStarterPrompt(prompt)} className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200">
+                    <Icon size={15} className="shrink-0 text-slate-400" />
+                    <span className="min-w-0 flex-1 truncate">{title}</span>
+                    <ArrowUpRight size={13} className="shrink-0 text-slate-300" />
+                  </button>
+                ))}
+              </div>
+            )}
             <textarea
               ref={composerRef}
               aria-label="Message ALAD"
@@ -421,20 +497,30 @@ export function Assistant() {
                   void sendMessage()
                 }
               }}
-              rows={2}
+              rows={1}
               placeholder="Message ALAD…"
-              className="max-h-40 w-full resize-none border-0 bg-transparent px-3 py-3 text-base leading-6 outline-none placeholder:text-slate-400"
+              className="max-h-40 w-full resize-none border-0 bg-transparent px-3 py-2.5 text-base leading-6 outline-none placeholder:text-slate-400"
               disabled={!active || isGenerating}
             />
-            <div className="flex items-center justify-between px-1">
-              <div className="min-w-0 px-2">
-                <p className="text-xs text-slate-400">Text chat · Attachments and voice are not enabled in this demo</p>
-                <p className="mt-1 text-[10px] text-slate-400">Enter to send · Shift + Enter for a new line</p>
-              </div>
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-1 pt-2">
+              <button type="button" onClick={() => setComposerMenuOpen((open) => !open)} aria-label="Insert a starter prompt" aria-expanded={composerMenuOpen} aria-controls="composer-prompt-menu" title="Insert a starter prompt" className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 ${composerMenuOpen ? 'border-blue-200 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700'}`}>
+                <Plus size={19} className={`transition-transform ${composerMenuOpen ? 'rotate-45' : ''}`} />
+              </button>
+              <span className="inline-flex min-w-0 flex-1 items-center gap-1.5 text-[11px] font-medium text-slate-500" title="Responses are generated locally. Attachments and voice are not available.">
+                <Sparkles size={12} className="shrink-0 text-blue-600" />
+                <span className="truncate">Text-only demo</span>
+              </span>
+              <span className="hidden items-center gap-1 text-[10px] text-slate-400 md:inline-flex">
+                  <kbd className="rounded border border-slate-200 bg-slate-50 px-1 py-0.5 font-medium text-slate-500">Enter</kbd>
+                  <span>to send</span>
+                  <span className="px-0.5">·</span>
+                  <kbd className="rounded border border-slate-200 bg-slate-50 px-1 py-0.5 font-medium text-slate-500">Shift + Enter</kbd>
+                  <span>for a new line</span>
+              </span>
               {isGenerating ? (
-                <button type="button" onClick={() => active && void conversationManager.cancel(active.id)} className="flex h-9 items-center gap-2 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white transition hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300" aria-label="Stop response"><Square size={12} fill="currentColor" /> Stop</button>
+                <button type="button" onClick={() => active && void conversationManager.cancel(active.id)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-rose-600 text-white shadow-sm shadow-rose-200 transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-100" aria-label="Stop response" title="Stop response"><Square size={14} fill="currentColor" /></button>
               ) : (
-                <button type="button" onClick={() => void sendMessage()} disabled={!active || !draft.trim()} className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none" aria-label="Send message"><Send size={15} /></button>
+                <button type="button" onClick={() => void sendMessage()} disabled={!active || !draft.trim()} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-white shadow-sm shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none" aria-label="Send message" title={draft.trim() ? 'Send message' : 'Write a message to send'}><ArrowUp size={19} strokeWidth={2.5} /></button>
               )}
             </div>
           </div>

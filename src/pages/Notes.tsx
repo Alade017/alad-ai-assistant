@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Pin, Plus, Search, Trash2 } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import type { Note } from '../types/domain'
 
 const seed: Note[] = [
@@ -9,18 +10,34 @@ const seed: Note[] = [
 ]
 
 export function Notes() {
-  const [notes, setNotes] = useState(seed)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [documentState, setDocumentState] = useState(() => {
+    const shouldCreate = new URLSearchParams(window.location.search).get('create') === '1'
+    const initialNote: Note | null = shouldCreate ? { id: crypto.randomUUID(), title: 'Untitled note', content: '', category: 'Work', tags: [], pinned: false, updatedAt: 'Just now' } : null
+    const notes = initialNote ? [initialNote, ...seed] : seed
+    return { notes, selected: initialNote?.id ?? seed[0].id }
+  })
+  const { notes, selected } = documentState
+  const setNotes = (updateNotes: Note[] | ((current: Note[]) => Note[])) => setDocumentState((current) => ({
+    ...current,
+    notes: typeof updateNotes === 'function' ? updateNotes(current.notes) : updateNotes,
+  }))
   const [search, setSearch] = useState('')
-  const [selected, setSelected] = useState(seed[0].id)
+  const setSelected = (id: string) => setDocumentState((current) => ({ ...current, selected: id }))
   const active = notes.find((note) => note.id === selected) ?? notes[0]
   const visible = useMemo(() => notes.filter((note) => `${note.title} ${note.content} ${note.tags.join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a,b) => Number(b.pinned) - Number(a.pinned)), [notes, search])
 
   const add = () => {
     const note: Note = { id: crypto.randomUUID(), title: 'Untitled note', content: '', category: 'Work', tags: [], pinned: false, updatedAt: 'Just now' }
-    setNotes((current) => [note, ...current]); setSelected(note.id)
+    setDocumentState((current) => ({ notes: [note, ...current.notes], selected: note.id }))
   }
 
-  const update = (patch: Partial<Note>) => setNotes((current) => current.map((note) => note.id === selected ? { ...note, ...patch, updatedAt: 'Just now' } : note))
+  useEffect(() => {
+    if (searchParams.get('create') !== '1') return
+    setSearchParams({}, { replace: true })
+  }, [searchParams, setSearchParams])
+
+  const update = (patch: Partial<Note>) => setDocumentState((current) => ({ ...current, notes: current.notes.map((note) => note.id === current.selected ? { ...note, ...patch, updatedAt: 'Just now' } : note) }))
 
   return (
     <div className="grid min-h-[calc(100vh-64px)] grid-cols-1 overflow-hidden bg-white lg:h-[calc(100vh-64px)] lg:grid-cols-[280px_1fr]">

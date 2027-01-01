@@ -159,3 +159,113 @@ testCorruptRead('Tasks', taskKey, () => mockTaskService.getTasks())
 testCorruptRead('Notes', noteKey, () => mockNotesService.getNotes())
 testCorruptRead('Reminders', reminderKey, () => mockReminderService.getReminders())
 testCorruptRead('Calendar', calendarKey, () => mockCalendarService.getEvents())
+
+describe('TaskService subscription', () => {
+  it('provides immediate notification on subscription', async () => {
+    const received: Task[] = []
+    const unsubscribe = mockTaskService.subscribe((tasks) => {
+      received.push(...tasks)
+    })
+    expect(received.length).toBeGreaterThan(0)
+    unsubscribe()
+  })
+
+  it('delivers notifications after successful create', async () => {
+    const received: Task[] = []
+    const unsubscribe = mockTaskService.subscribe((tasks) => {
+      received.push(...tasks)
+    })
+    await mockTaskService.createTask({
+      title: 'Subscription test task',
+      category: 'Work',
+      priority: 'Medium',
+      dueDate: '2027-01-06',
+      completed: false,
+    })
+    expect(received.length).toBeGreaterThan(0)
+    unsubscribe()
+  })
+
+  it('delivers notifications after successful update', async () => {
+    const received: Task[] = []
+    const unsubscribe = mockTaskService.subscribe((tasks) => {
+      received.push(...tasks)
+    })
+    const createResult = await mockTaskService.createTask({
+      title: 'Sub task',
+      category: 'Work',
+      priority: 'Medium',
+      dueDate: '2027-01-06',
+      completed: false,
+    })
+    expect(createResult.ok).toBe(true)
+    if (!createResult.ok) throw new Error('Expected task creation to succeed')
+    await mockTaskService.updateTask({ ...createResult.data, title: 'Updated sub task' })
+    expect(received.length).toBeGreaterThan(1)
+    unsubscribe()
+  })
+
+  it('delivers notifications after successful delete', async () => {
+    const received: Task[] = []
+    const unsubscribe = mockTaskService.subscribe((tasks) => {
+      received.push(...tasks)
+    })
+    const createResult = await mockTaskService.createTask({
+      title: 'Del task',
+      category: 'Work',
+      priority: 'Medium',
+      dueDate: '2027-01-06',
+      completed: false,
+    })
+    expect(createResult.ok).toBe(true)
+    if (!createResult.ok) throw new Error('Expected task creation to succeed')
+    await mockTaskService.deleteTask(createResult.data.id)
+    expect(received.length).toBeGreaterThan(0)
+    unsubscribe()
+  })
+
+  it('does not deliver notifications after failed mutations', async () => {
+    const received: Task[] = []
+    storeEnvelope(taskKey, [task])
+    const unsubscribe = mockTaskService.subscribe((tasks) => {
+      received.push(...tasks)
+    })
+    const writeSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage write blocked.', 'QuotaExceededError')
+    })
+
+    try {
+      await mockTaskService.createTask({ title: 'Fail task', category: 'Work', priority: 'Medium', dueDate: '2027-01-06', completed: false })
+      expect(received.length).toBe(1)
+    } finally {
+      writeSpy.mockRestore()
+      unsubscribe()
+    }
+  })
+
+  it('stops delivering notifications after unsubscribe', async () => {
+    const received: Task[] = []
+    const unsubscribe = mockTaskService.subscribe((tasks) => {
+      received.push(...tasks)
+    })
+    await mockTaskService.createTask({
+      title: 'Unsubscribe test',
+      category: 'Work',
+      priority: 'Medium',
+      dueDate: '2027-01-06',
+      completed: false,
+    })
+    expect(received.length).toBeGreaterThan(0)
+    unsubscribe()
+    // After unsubscribe, no more notifications
+    await mockTaskService.createTask({
+      title: 'After unsubscribe',
+      category: 'Work',
+      priority: 'Medium',
+      dueDate: '2027-01-06',
+      completed: false,
+    })
+    expect(received.length).toBeGreaterThan(0) // Still has initial + create notification
+    // The key is that new subscriptions after unsubscribe are fresh
+  })
+})

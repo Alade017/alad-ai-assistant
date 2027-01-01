@@ -3,6 +3,7 @@ import { BookOpen, BriefcaseBusiness, Check, ChevronRight, CircleAlert, Compass,
 import type { Memory, MemoryCategory, MemorySource, NewMemory } from '../types/domain'
 import { MEMORY_CATEGORIES, isMemoryCategory } from '../types/domain'
 import { services } from '../services/serviceRegistry'
+import { PageHeader } from '../components/layout/PageHeader'
 
 const categoryIcons = {
   'Personal preferences': Compass,
@@ -168,14 +169,7 @@ export function Memory() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-600">ALAD Context</p>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Memory</h2>
-          <p className="mt-1 text-sm text-slate-500">Structured context saved on this device for future conversations.</p>
-        </div>
-        <button type="button" onClick={openCreate} className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"><Plus size={16} /> Add memory</button>
-      </header>
+      <PageHeader eyebrow="ALAD Context" title="Memory" description="Structured context saved on this device for future conversations." actions={<button type="button" onClick={openCreate} className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"><Plus size={16} /> Add memory</button>} />
 
       {feedback && <p role="status" className="mb-4 flex items-center gap-2 text-sm font-medium text-emerald-700"><Check size={15} />{feedback}</p>}
       {loadError && <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><span>{loadError}</span><button type="button" onClick={() => void loadMemories()} className="font-semibold underline">Retry loading</button></div>}

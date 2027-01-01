@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Code2, FileText, RefreshCw, Sparkles } from 'lucide-react'
+import { PageHeader } from '../components/layout/PageHeader'
 
 const features = [
   { label: 'Code explanation', icon: Code2 },
@@ -13,8 +14,8 @@ const features = [
 export function DeveloperTools() {
   const [selected, setSelected] = useState(features[0].label)
   return (
-    <div data-technical="true" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <header className="mb-7"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-600">Build with ALAD</p><h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Developer Tools</h2><p className="mt-1 text-sm text-slate-500">Explore coding workflows and assistance modes.</p></header>
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+      <PageHeader eyebrow="Build with ALAD" title="Developer Tools" description="Explore coding workflows and assistance modes." />
       <section aria-label="Developer assistance modes" className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {features.map((feature) => {
           const Icon = feature.icon

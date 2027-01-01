@@ -15,6 +15,7 @@ const seedTasks: Task[] = [
 const taskRepository = new LocalStorageRepository<Task[]>('alad.user.records.tasks')
 const reminderRepository = new LocalStorageRepository<Reminder[]>('alad.user.records.reminders')
 const noteRepository = new LocalStorageRepository<Note[]>('alad.user.records.notes')
+const taskSubscribers = new Set<(tasks: Task[]) => void>()
 // localStorage read-modify-write is not transactional across tabs; concurrent edits can overwrite each other.
 const memoryRepository = new LocalStorageRepository<Memory[]>('alad.user.records.memory')
 
@@ -58,7 +59,7 @@ function readCollection<T>(
   repository: LocalStorageRepository<T[]>,
   fallback: T[],
   validate: (value: unknown) => boolean,
-  migrate: (value: T[], fromVersion: number) => T[] | null,
+  migrate: (value: unknown, fromVersion: number) => T[] | null,
 ): ServiceResult<T[]> {
   const result = repository.readDetailed({ fallback, expectedVersion: STORAGE_VERSION, validate, migrate })
   if (result.status === 'unavailable') {
@@ -75,30 +76,50 @@ function readTaskData(): ServiceResult<Task[]> {
     fromVersion <= 0 && isTaskArray(value) ? value : null)
 }
 
+function notifyTaskSubscribers() {
+  const result = readTaskData()
+  if (!result.ok) return
+  for (const subscriber of taskSubscribers) {
+    try {
+      subscriber(result.data)
+    } catch {
+      continue
+    }
+  }
+}
+
 export const mockTaskService: TaskService = {
   async getTasks() { return readTaskData() },
   async createTask(task) {
     const result = readTaskData()
     if (!result.ok) return result
     const created = { ...task, id: crypto.randomUUID() }
-    return taskRepository.write([created, ...result.data], STORAGE_VERSION)
-      ? success(created)
-      : storageWriteFailure<Task>()
+    const writeSuccess = taskRepository.write([created, ...result.data], STORAGE_VERSION)
+    if (writeSuccess) notifyTaskSubscribers()
+    return writeSuccess ? success(created) : storageWriteFailure<Task>()
   },
   async updateTask(task) {
     const result = readTaskData()
     if (!result.ok) return result
-    return taskRepository.write(result.data.map((item) => item.id === task.id ? task : item), STORAGE_VERSION)
-      ? success(task)
-      : storageWriteFailure<Task>()
+    const writeSuccess = taskRepository.write(result.data.map((item) => item.id === task.id ? task : item), STORAGE_VERSION)
+    if (writeSuccess) notifyTaskSubscribers()
+    return writeSuccess ? success(task) : storageWriteFailure<Task>()
   },
   async deleteTask(id) {
     const result = readTaskData()
     if (!result.ok) return result
-    return taskRepository.write(result.data.filter((item) => item.id !== id), STORAGE_VERSION)
-      ? success(id)
-      : storageWriteFailure<string>()
+    const writeSuccess = taskRepository.write(result.data.filter((item) => item.id !== id), STORAGE_VERSION)
+    if (writeSuccess) notifyTaskSubscribers()
+    return writeSuccess ? success(id) : storageWriteFailure<string>()
   },
+  subscribe(listener): () => void {
+    taskSubscribers.add(listener)
+    const result = readTaskData()
+    if (result.ok) listener(result.data)
+    return () => {
+      taskSubscribers.delete(listener)
+    }
+  }
 }
 
 function readReminderData(): ServiceResult<Reminder[]> {

@@ -15,8 +15,9 @@ export interface StorageEnvelope<T> {
 export interface StorageReadOptions<T> {
   fallback: T
   expectedVersion: number
-  migrate?: (value: T, fromVersion: number) => T | null
+  migrate?: (value: unknown, fromVersion: number) => T | null
   validate?: (value: unknown) => boolean
+  validateLegacy?: (value: unknown) => boolean
   isLegacy?: (value: unknown) => boolean
   deferMigrationWrite?: boolean
 }
@@ -60,13 +61,20 @@ export class LocalStorageRepository<T> implements Repository<T> {
       return { status: 'corrupt', value: options.fallback, corruptBackupKey }
     }
 
+    // Early return for non-object parsed values - do not attempt migration or write
+    if (typeof parsed !== 'object' || parsed === null) {
+      const corruptBackupKey = this.preserveCorruptRecord(raw)
+      return { status: 'corrupt', value: options.fallback, corruptBackupKey }
+    }
+
     if (Array.isArray(parsed)) {
-      if (!options.migrate || (options.validate && !options.validate(parsed))) {
+      const validateLegacy = options.validateLegacy ?? options.validate
+      if (!options.migrate || (validateLegacy && !validateLegacy(parsed))) {
         const corruptBackupKey = this.preserveCorruptRecord(raw)
         return { status: 'corrupt', value: options.fallback, corruptBackupKey }
       }
 
-      const migrated = options.migrate(parsed as T, 0)
+      const migrated = options.migrate(parsed, 0)
       if (migrated === null || (options.validate && !options.validate(migrated))) {
         const corruptBackupKey = this.preserveCorruptRecord(raw)
         return { status: 'corrupt', value: options.fallback, corruptBackupKey }
@@ -92,7 +100,7 @@ export class LocalStorageRepository<T> implements Repository<T> {
         return { status: 'corrupt', value: options.fallback, corruptBackupKey }
       }
 
-      const migrated = options.migrate(parsed as T, 0)
+      const migrated = options.migrate(parsed, 0)
       if (migrated === null || (options.validate && !options.validate(migrated))) {
         const corruptBackupKey = this.preserveCorruptRecord(raw)
         return { status: 'corrupt', value: options.fallback, corruptBackupKey }
@@ -108,25 +116,25 @@ export class LocalStorageRepository<T> implements Repository<T> {
       return { status: 'migrated', value: migrated }
     }
 
-    if (typeof parsed !== 'object' || parsed === null) {
-      const corruptBackupKey = this.preserveCorruptRecord(raw)
-      return { status: 'corrupt', value: options.fallback, corruptBackupKey }
-    }
-
     const envelope = parsed as Partial<StorageEnvelope<T>>
     if (typeof envelope.schemaVersion !== 'number' || !('value' in envelope)) {
       const corruptBackupKey = this.preserveCorruptRecord(raw)
       return { status: 'corrupt', value: options.fallback, corruptBackupKey }
     }
 
-    if (options.validate && !options.validate(envelope.value)) {
-      const corruptBackupKey = this.preserveCorruptRecord(raw)
-      return { status: 'corrupt', value: options.fallback, corruptBackupKey }
-    }
-
     const storedVersion = envelope.schemaVersion
     if (storedVersion === options.expectedVersion) {
+      if (options.validate && !options.validate(envelope.value)) {
+        const corruptBackupKey = this.preserveCorruptRecord(raw)
+        return { status: 'corrupt', value: options.fallback, corruptBackupKey }
+      }
       return { status: 'valid', value: envelope.value as T }
+    }
+
+    const validateLegacy = options.validateLegacy ?? options.validate
+    if (validateLegacy && !validateLegacy(envelope.value)) {
+      const corruptBackupKey = this.preserveCorruptRecord(raw)
+      return { status: 'corrupt', value: options.fallback, corruptBackupKey }
     }
 
     if (!options.migrate) {
@@ -134,7 +142,7 @@ export class LocalStorageRepository<T> implements Repository<T> {
       return { status: 'corrupt', value: options.fallback, corruptBackupKey }
     }
 
-    const migrated = options.migrate(envelope.value as T, storedVersion)
+    const migrated = options.migrate(envelope.value, storedVersion)
     if (migrated === null || (options.validate && !options.validate(migrated))) {
       const corruptBackupKey = this.preserveCorruptRecord(raw)
       return { status: 'corrupt', value: options.fallback, corruptBackupKey }

@@ -49,6 +49,7 @@ export interface TaskService {
   createTask(task: Omit<Task, 'id'>): Promise<ServiceResult<Task>>
   updateTask(task: Task): Promise<ServiceResult<Task>>
   deleteTask(id: string): Promise<ServiceResult<string>>
+  subscribe(listener: (tasks: Task[]) => void): () => void
 }
 
 export interface ReminderService {

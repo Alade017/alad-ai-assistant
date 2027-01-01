@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { MessageSquareText, Plus, Search, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { conversationManager, type ConversationManagerState } from '../services/conversationManager'
+import { PageHeader } from '../components/layout/PageHeader'
 
 export function Conversations() {
   const navigate = useNavigate()
@@ -74,14 +75,7 @@ export function Conversations() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-600">Your workspace</p>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Conversations</h2>
-          <p className="mt-1 text-sm text-slate-500">Find, revisit, and manage your assistant conversations.</p>
-        </div>
-        <button type="button" onClick={() => void createConversation()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"><Plus size={16} /> New conversation</button>
-      </header>
+      <PageHeader eyebrow="Your workspace" title="Conversations" description="Find, revisit, and manage your assistant conversations." actions={<button type="button" onClick={() => void createConversation()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"><Plus size={16} /> New conversation</button>} />
 
       <div className="mb-4 flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 transition focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50"><Search size={16} className="shrink-0 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search conversations" aria-label="Search conversations" className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" /></div>
 

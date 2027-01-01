@@ -59,7 +59,7 @@ export function AppShell({ children }: AppShellProps) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [setMobileMenuOpen])
 
   const openSearchResult = (path: string) => {
     navigate(path)
@@ -229,11 +229,11 @@ export function AppShell({ children }: AppShellProps) {
                 <button
                   type="button"
                   onClick={() => setSearchOpen(true)}
-                  className="flex h-9 w-9 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-500 transition hover:border-blue-200 hover:bg-blue-50/40 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 sm:w-48 sm:justify-start sm:px-3 sm:text-slate-400"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white text-sm text-slate-500 transition hover:border-blue-200 hover:bg-blue-50/40 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 sm:w-48 sm:justify-start sm:px-3 sm:text-slate-400 md:w-56"
                 >
                   <Search size={15} />
-                  <span className="sr-only sm:not-sr-only">Search workspace</span>
-                  <span className="ml-auto hidden rounded border border-slate-200 px-1.5 py-0.5 text-[10px] sm:inline">Ctrl K</span>
+                  <span className="sr-only whitespace-nowrap sm:not-sr-only sm:shrink-0">Search workspace</span>
+                  <span className="ml-auto hidden shrink-0 whitespace-nowrap rounded border border-slate-200 px-1.5 py-0.5 text-[10px] md:inline-flex">Ctrl K</span>
                 </button>
               )}
               {searchOpen && searchQuery.trim() && (

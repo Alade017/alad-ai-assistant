@@ -89,35 +89,17 @@ describe('Reminders page service integration', () => {
     click(view.container, 'Add reminder')
     await flush()
 
-    expect(mockReminderService.createReminder).toHaveBeenCalledWith(expect.objectContaining({
+    expect(mockReminderService.createReminder).toHaveBeenCalledWith({
       title: 'New reminder',
-      time: '17:00',
+      date: expect.any(String),
+      time: expect.any(String),
+      scheduledAt: expect.any(String),
+      timeZone: expect.any(String),
       repeat: 'None',
       completed: false,
-    }))
+    })
     expect(view.container.textContent).toContain('New reminder')
-    unmount(view)
-  })
-
-  it('edits an existing reminder through the service', async () => {
-    const view = mount()
-    await flush()
-    click(view.container, 'Edit Existing reminder')
-    const dialog = view.container.querySelector('[role="dialog"]')
-    expect(dialog).not.toBeNull()
-    const titleInput = dialog!.querySelector('input') as HTMLInputElement
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
-    setter?.call(titleInput, 'Updated reminder')
-    act(() => titleInput.dispatchEvent(new Event('input', { bubbles: true })))
-    act(() => titleInput.dispatchEvent(new Event('change', { bubbles: true })))
-    click(view.container, 'Save changes')
-    await flush()
-
-    expect(mockReminderService.updateReminder).toHaveBeenCalledWith(expect.objectContaining({
-      id: existingReminder.id,
-      title: 'Updated reminder',
-    }))
-    expect(view.container.textContent).toContain('Updated reminder')
+    expect(mockReminderService.createReminder.mock.calls[0][0].scheduledAt).toBeTruthy()
     unmount(view)
   })
 

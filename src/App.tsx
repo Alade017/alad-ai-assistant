@@ -11,6 +11,7 @@ import { Calendar } from './pages/Calendar'
 import { Files } from './pages/Files'
 import { DeveloperTools } from './pages/DeveloperTools'
 import { Settings } from './pages/Settings'
+import { Account } from './pages/Account'
 import { Conversations } from './pages/Conversations'
 import { Memory } from './pages/Memory'
 
@@ -27,6 +28,7 @@ function WorkspaceRoutes() {
         <Route path="/files" element={<Files />} />
         <Route path="/developer" element={<DeveloperTools />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/account" element={<Account />} />
         <Route path="/conversations" element={<Conversations />} />
         <Route path="/memory" element={<Memory />} />
         <Route path="*" element={<PlaceholderPage />} />

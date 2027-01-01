@@ -14,6 +14,8 @@ import { navigationItems } from '../../data/navigation'
 import { useUIStore } from '../../stores/uiStore'
 import { getProfile } from '../../data/profile'
 import { AladLogo } from '../branding/AladLogo'
+import type { ApplicationSettings } from '../../types/domain'
+import { services } from '../../services/serviceRegistry'
 
 interface AppShellProps {
   children: ReactNode
@@ -30,6 +32,7 @@ const pageTitles: Record<string, string> = {
   '/files': 'Files',
   '/developer': 'Developer Tools',
   '/settings': 'Settings',
+  '/account': 'Account',
   '/memory': 'Memory',
 }
 
@@ -40,10 +43,47 @@ export function AppShell({ children }: AppShellProps) {
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const searchResults = navigationItems.filter((item) => (item.label + ' ' + item.group).toLowerCase().includes(searchQuery.trim().toLowerCase()))
-  const profile = getProfile()
+  const [profile, setProfile] = useState(getProfile)
   const initials = profile.name === 'Guest' ? 'G' : profile.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
   useEffect(() => setMobileMenuOpen(false), [location.pathname, setMobileMenuOpen])
+
+  useEffect(() => {
+    const refreshProfile = () => setProfile(getProfile())
+    window.addEventListener('alad:profile-updated', refreshProfile)
+    return () => window.removeEventListener('alad:profile-updated', refreshProfile)
+  }, [])
+
+  useEffect(() => {
+    const root = document.documentElement
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)')
+    let currentSettings: ApplicationSettings | null = null
+    const applySettings = (settings: ApplicationSettings) => {
+      currentSettings = settings
+      const theme = settings.theme === 'System'
+        ? (media?.matches ? 'dark' : 'light')
+        : settings.theme.toLowerCase()
+      root.dataset.theme = theme
+      root.dataset.compact = String(settings.compactLayout)
+      root.style.colorScheme = theme
+    }
+    const onSettingsUpdated = (event: Event) => {
+      const settings = (event as CustomEvent<ApplicationSettings>).detail
+      if (settings) applySettings(settings)
+    }
+    const onSystemThemeChange = () => {
+      if (currentSettings?.theme === 'System') applySettings(currentSettings)
+    }
+    window.addEventListener('alad:settings-updated', onSettingsUpdated)
+    media?.addEventListener('change', onSystemThemeChange)
+    services.settings.getSettings().then((result) => {
+      if (result.ok) applySettings(result.data)
+    })
+    return () => {
+      window.removeEventListener('alad:settings-updated', onSettingsUpdated)
+      media?.removeEventListener('change', onSystemThemeChange)
+    }
+  }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -161,14 +201,14 @@ export function AppShell({ children }: AppShellProps) {
             <motion.button
               type="button"
               aria-label="Close navigation overlay"
-              className="fixed inset-0 z-40 bg-slate-950/25 lg:hidden"
+              className="alad-mobile-navigation-backdrop fixed inset-0 z-40 bg-slate-950/25 lg:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileMenuOpen(false)}
             />
             <motion.div
-              className="fixed inset-y-0 left-0 z-50 w-[min(86vw,300px)] shadow-2xl lg:hidden"
+              className="alad-mobile-navigation fixed inset-y-0 left-0 z-50 w-[min(86vw,300px)] shadow-2xl lg:hidden"
               id="mobile-navigation-panel"
               role="region"
               aria-label="Mobile navigation panel"
@@ -263,9 +303,9 @@ export function AppShell({ children }: AppShellProps) {
 
             <button
               type="button"
-              onClick={() => navigate('/settings')}
+              onClick={() => navigate('/account')}
               className="flex h-9 items-center gap-2 rounded-xl px-1.5 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"
-              aria-label="Open settings"
+              aria-label="Open account"
             >
               <span className="grid h-7 w-7 place-items-center rounded-full bg-slate-900 text-[10px] font-bold text-white">{initials}</span>
               <span className="hidden text-left md:block">

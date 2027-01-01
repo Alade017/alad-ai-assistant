@@ -54,6 +54,7 @@ export function AppShell({ children }: AppShellProps) {
       if (event.key === 'Escape') {
         setSearchOpen(false)
         setSearchQuery('')
+        setMobileMenuOpen(false)
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -162,6 +163,7 @@ export function AppShell({ children }: AppShellProps) {
             />
             <motion.div
               className="fixed inset-y-0 left-0 z-50 w-[min(86vw,300px)] shadow-2xl lg:hidden"
+              id="mobile-navigation-panel"
               role="region"
               aria-label="Mobile navigation panel"
               initial={{ x: -300 }}
@@ -183,6 +185,8 @@ export function AppShell({ children }: AppShellProps) {
               onClick={() => setMobileMenuOpen(true)}
               className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 lg:hidden"
               aria-label="Open navigation"
+              aria-controls="mobile-navigation-panel"
+              aria-expanded={mobileMenuOpen}
             >
               <Menu size={19} />
             </button>

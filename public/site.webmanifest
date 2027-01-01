@@ -1,0 +1,10 @@
+{
+  "name": "ALAD — Your Personal Intelligence",
+  "short_name": "ALAD",
+  "description": "A focused workspace to think, plan, remember and move ideas into action.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111b38",
+  "icons": [{ "src": "/brand/alad-app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

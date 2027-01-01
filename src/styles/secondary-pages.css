@@ -547,3 +547,54 @@ html[data-theme="dark"] .alad-workspace label:has(>select){color:#aebbd0}
     font-size:16px;
   }
 }
+
+/* ALAD-owned picker surfaces: native browser popups cannot be themed consistently. */
+.alad-picker-field{position:relative;width:100%;min-width:0}
+.alad-picker-trigger{display:flex;width:100%;min-height:46px;align-items:center;justify-content:space-between;gap:12px;padding:0 13px;border:1px solid #dce4ef;border-radius:13px;background:linear-gradient(180deg,#fff,#fbfcff);color:#263650;font-size:12.5px;font-weight:600;text-align:left;box-shadow:0 1px 2px rgba(22,37,63,.035);transition:border-color .16s ease,box-shadow .16s ease}
+.alad-picker-trigger svg{flex:none;color:#6681c2}
+.alad-picker-trigger:hover:not(:disabled){border-color:#b9c9e2;background:#fff}
+.alad-picker-trigger:focus-visible{outline:0;border-color:#7899e7;box-shadow:0 0 0 4px rgba(67,108,207,.13)}
+.alad-picker-trigger:disabled{cursor:not-allowed;opacity:.55}
+.alad-picker-popover{position:absolute;z-index:100;top:calc(100% + 9px);left:0;width:300px;min-width:280px;padding:13px;border:1px solid #e0e7f1;border-radius:16px;background:#fff;box-shadow:0 18px 48px rgba(24,39,70,.16),0 3px 10px rgba(24,39,70,.06);color:#263650}
+.alad-picker-popover-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.alad-picker-popover-head strong{font-size:12px;font-weight:750}
+.alad-picker-popover-head button{display:grid;width:30px;height:30px;place-items:center;border:1px solid #e8edf5;border-radius:9px;background:#f8faff;color:#687995}
+.alad-picker-popover-head button:hover{background:#edf3ff;color:#315dbb}
+.alad-date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.alad-date-weekdays{margin-bottom:5px}
+.alad-date-weekdays span{display:grid;height:27px;place-items:center;color:#91a0b5;font-size:9px;font-weight:750;text-transform:uppercase}
+.alad-date-day{display:grid;aspect-ratio:1;place-items:center;border:1px solid transparent;border-radius:9px;background:transparent;color:#3c4c66;font-size:11px;font-weight:600;transition:background .12s ease,color .12s ease}
+.alad-date-day:hover{background:#eef3ff;color:#315dbb}
+.alad-date-day.is-muted{color:#b6c0cf}
+.alad-date-day.is-today{border-color:#c8d6f5;color:#315dbb}
+.alad-date-day.is-selected{border-color:#4268ce;background:#4268ce;color:#fff;box-shadow:0 3px 8px rgba(66,104,206,.22)}
+.alad-picker-popover-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;padding-top:10px;border-top:1px solid #edf1f6}
+.alad-picker-popover-foot span{color:#93a0b2;font-size:10px}
+.alad-picker-popover-foot button{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border-radius:8px;background:#edf3ff;color:#315dbb;font-size:10px;font-weight:750}
+.alad-picker-popover-foot button:hover{background:#e0eaff}
+.alad-time-popover{width:236px;min-width:236px}
+.alad-time-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.alad-time-column-label{display:block;margin:0 0 7px 3px;color:#8b98ac;font-size:9px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.alad-time-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-height:210px;overflow-y:auto;padding:2px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d6dfed transparent}
+.alad-time-options button{height:31px;border:1px solid transparent;border-radius:8px;background:#f7f9fd;color:#53627a;font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
+.alad-time-options button:hover{border-color:#dce6f8;background:#edf3ff;color:#315dbb}
+.alad-time-options button.is-selected{border-color:#4268ce;background:#4268ce;color:#fff;box-shadow:0 2px 6px rgba(66,104,206,.2)}
+.alad-select-popover{width:100%;min-width:0;max-height:240px;overflow:auto;padding:6px;overscroll-behavior:contain}
+.alad-select-popover>button{display:flex;width:100%;min-height:38px;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:#506079;font-size:11.5px;text-align:left}
+.alad-select-popover>button:hover,.alad-select-popover>button.is-selected{background:#edf3ff;color:#315dbb}
+.alad-picker-required{position:absolute;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.alad-reminder-composer,.alad-calendar-page [role=dialog]{overflow:visible}
+html[data-theme="dark"] .alad-picker-trigger{border-color:#3a4b64;background:#1d2b40;color:#e2eaf6;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+html[data-theme="dark"] .alad-picker-trigger:hover:not(:disabled){border-color:#526787;background:#22324a}
+html[data-theme="dark"] .alad-picker-trigger svg{color:#9db5ef}
+html[data-theme="dark"] .alad-picker-popover{border-color:#34445c;background:#172337;color:#e2eaf6;box-shadow:0 18px 48px rgba(0,0,0,.38)}
+html[data-theme="dark"] .alad-picker-popover-head button,html[data-theme="dark"] .alad-time-options button{border-color:#34445c;background:#1d2b40;color:#b8c6da}
+html[data-theme="dark"] .alad-date-weekdays span,html[data-theme="dark"] .alad-time-column-label{color:#8292aa}
+html[data-theme="dark"] .alad-date-day{color:#d2dcec}
+html[data-theme="dark"] .alad-date-day.is-muted{color:#63728a}
+html[data-theme="dark"] .alad-date-day.is-selected,html[data-theme="dark"] .alad-time-options button.is-selected{background:#4268ce;color:#fff}
+html[data-theme="dark"] .alad-picker-popover-foot{border-color:#34445c}
+html[data-theme="dark"] .alad-picker-popover-foot button,html[data-theme="dark"] .alad-select-popover>button:hover,html[data-theme="dark"] .alad-select-popover>button.is-selected{background:#263a59;color:#c9d9ff}
+html[data-theme="dark"] .alad-select-popover>button{color:#b9c7da}
+@media(max-width:640px){.alad-picker-trigger{min-height:48px;font-size:13px}.alad-picker-popover{max-width:min(300px,calc(100vw - 48px))}}
+@media(prefers-reduced-motion:reduce){.alad-picker-trigger,.alad-date-day{transition:none}}

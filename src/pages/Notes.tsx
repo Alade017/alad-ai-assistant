@@ -78,9 +78,10 @@ export function Notes() {
     try {
       const result = await services.notes.deleteNote(id)
       if (result.ok) {
-        setNotes((current) => current.filter((note) => note.id !== id))
+        const remainingNotes = notes.filter((note) => note.id !== id)
+        setNotes(remainingNotes)
         if (selected === id) {
-          setSelected(notes[0]?.id ?? '')
+          setSelected(remainingNotes[0]?.id ?? '')
         }
       } else {
         setError(result.error.message)
@@ -91,6 +92,9 @@ export function Notes() {
   }
 
   const active = notes.find((note) => note.id === selected) ?? notes[0] ?? null
+  const visibleNotes = notes.filter((note) =>
+    `${note.title} ${note.content} ${note.tags.join(' ')}`.toLowerCase().includes(search.toLowerCase())
+  )
 
   return (
     <div className="alad-notes-page grid min-h-[calc(100vh-64px)] grid-cols-1 overflow-hidden bg-white lg:h-[calc(100vh-64px)] lg:grid-cols-[280px_1fr]">
@@ -105,11 +109,11 @@ export function Notes() {
           </button>
         </div>
         <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
-          {notes.length === 0 ? (
-            <p className="rounded-xl px-3 py-5 text-center text-xs leading-5 text-slate-400">No notes match your search.</p>
-          ) : notes.filter((note) =>
-            `${note.title} ${note.content} ${note.tags.join(' ')}`.toLowerCase().includes(search.toLowerCase())
-          ).map((note) => (
+          {visibleNotes.length === 0 ? (
+            <p role="status" className="rounded-xl px-3 py-5 text-center text-xs leading-5 text-slate-400">
+              {notes.length === 0 ? 'No notes yet. Create one to get started.' : 'No notes match your search.'}
+            </p>
+          ) : visibleNotes.map((note) => (
             <button
               key={note.id}
               type="button"
@@ -129,7 +133,7 @@ export function Notes() {
       <main className="alad-notes-editor flex min-w-0 flex-col bg-white">
         {error && <div role="alert" className="mx-4 mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</div>}
         <header aria-label="Note actions" className="alad-notes-toolbar border-b border-slate-200 bg-white/90 px-4">
-          {selected ? (
+          {active ? (
             <div>
               <button
                 type="button"
@@ -142,10 +146,7 @@ export function Notes() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  deleteNote(selected)
-                  setSelected(notes[0]?.id ?? '')
-                }}
+                onClick={() => deleteNote(active.id)}
                 className="grid h-9 w-9 place-items-center rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-red-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100"
                 aria-label="Delete note"
               >
@@ -179,7 +180,18 @@ export function Notes() {
                 className="mt-6 min-h-[min(48vh,32rem)] w-full resize-y rounded-lg text-sm leading-7 text-slate-700 outline-none placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-blue-100"
               />
             </div>
-          ) : null}
+          ) : (
+            <section className="alad-notes-empty mx-auto flex min-h-[min(58vh,34rem)] max-w-md flex-col items-center justify-center px-5 text-center" aria-labelledby="notes-empty-title">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-violet-50 text-blue-600">
+                <Plus size={20} />
+              </span>
+              <h2 id="notes-empty-title" className="mt-4 text-base font-semibold tracking-tight text-slate-800">Your notes, in one place</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-500">Create a note to capture an idea, keep a useful detail, or organise your thinking.</p>
+              <button type="button" onClick={addNote} className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">
+                <Plus size={15} /> Create a note
+              </button>
+            </section>
+          )}
         </div>
       </main>
     </div>

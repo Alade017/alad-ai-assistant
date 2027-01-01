@@ -83,3 +83,7 @@
 .alad-task-list>div>div>p:first-child{font-size:13px;letter-spacing:-.01em}
 @media(max-width:767px){.alad-calendar-header{align-items:flex-start}.alad-calendar-header>div:last-child{width:100%;justify-content:space-between;flex-wrap:wrap}.alad-calendar-surface{border-radius:14px}.alad-calendar-surface>div:nth-child(2)>div{min-height:76px}.alad-notes-page{min-height:calc(100vh - 56px)}.alad-notes-sidebar{max-height:38vh}.alad-notes-toolbar{min-height:54px}.alad-notes-editor>div:last-child{padding:22px 17px}.alad-notes-editor textarea[aria-label="Note content"]{min-height:42vh}.alad-task-composer{padding:7px}}
 @media(prefers-reduced-motion:reduce){.alad-files-page>section[aria-label="File summary"]>div{transition:none}}
+
+.alad-notes-empty>span{box-shadow:0 8px 22px rgba(65,91,170,.07)}
+.alad-notes-empty h2{letter-spacing:-.025em}
+.alad-notes-empty p{max-width:340px}

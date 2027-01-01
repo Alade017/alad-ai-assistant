@@ -3,14 +3,14 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   ChevronDown,
   ArrowUpRight,
-  ArrowUp,
+  Send,
   CalendarDays,
   Code2,
   Copy,
   FileText,
   ListChecks,
   Plus,
-  Menu,
+  PanelLeftOpen,
   RefreshCw,
   Search,
   Sparkles,
@@ -308,14 +308,14 @@ export function Assistant() {
   return (
     <div className="alad-assistant relative flex h-[calc(100vh-64px)] overflow-hidden bg-white">
       {mobileHistoryOpen && (
-        <button type="button" aria-label="Close conversation history" onClick={() => setMobileHistoryOpen(false)} className="fixed inset-0 z-40 bg-slate-950/30 md:hidden" />
+        <button type="button" aria-label="Close conversation history" onClick={() => setMobileHistoryOpen(false)} className="fixed inset-x-0 bottom-0 top-16 z-40 bg-slate-950/30 md:hidden" />
       )}
       <aside
         ref={mobileHistoryPanelRef}
         aria-label="Conversation history"
         role={mobileHistoryOpen ? 'dialog' : undefined}
         aria-modal={mobileHistoryOpen || undefined}
-        className={`alad-chat-history ${mobileHistoryOpen ? 'fixed inset-y-0 left-0 z-50 flex w-[min(86vw,320px)] shadow-2xl' : 'hidden'} shrink-0 flex-col border-r border-slate-200 bg-slate-50/95 md:relative md:inset-auto md:z-auto md:flex md:w-[244px] md:shadow-none`}
+        className={`alad-chat-history ${mobileHistoryOpen ? 'fixed bottom-0 left-0 top-16 z-50 flex w-[min(86vw,320px)] shadow-2xl' : 'hidden'} shrink-0 flex-col border-r border-slate-200 bg-slate-50/95 md:relative md:inset-auto md:z-auto md:flex md:w-[244px] md:shadow-none`}
       >
         <div className="p-3">
           <div className="mb-2 flex items-center justify-between px-1 md:hidden">
@@ -329,14 +329,14 @@ export function Assistant() {
           >
             <Plus size={16} /> New chat
           </button>
-          <div className="mt-3 flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-slate-400 transition focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50">
+          <div className="alad-chat-history-search mt-3 flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-slate-400 transition focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50">
             <Search size={14} />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search conversations"
               aria-label="Search conversations"
-              className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-slate-400"
+              className="alad-chat-history-search-input min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-slate-400"
             />
           </div>
         </div>
@@ -386,7 +386,7 @@ export function Assistant() {
       <section className="alad-chat-stage flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="alad-chat-topbar flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <button type="button" ref={mobileHistoryTriggerRef} onClick={() => setMobileHistoryOpen(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 md:hidden" aria-label="Open conversation history"><Menu size={18} /></button>
+            <button type="button" ref={mobileHistoryTriggerRef} onClick={() => setMobileHistoryOpen(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 md:hidden" aria-label="Open chat history"><PanelLeftOpen size={18} /></button>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-700"><Sparkles size={17} /></span>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-slate-900">ALAD Intelligence</p>
@@ -464,7 +464,7 @@ export function Assistant() {
           {activeInteraction === 'preparing' ? 'Preparing response.' : activeInteraction === 'streaming' ? 'ALAD is responding.' : activeInteraction === 'completed' ? 'Response complete.' : activeInteraction === 'failed' ? 'Response failed.' : activeInteraction === 'cancelled' ? 'Response cancelled.' : ''}
         </p>
         <div className="alad-chat-composer shrink-0 px-4 pb-4 sm:px-6">
-          <div className="alad-chat-composer-surface relative mx-auto max-w-3xl rounded-[1.4rem] border border-slate-200 bg-white p-2.5 shadow-[0_8px_30px_rgba(15,23,42,0.07)] transition focus-within:border-blue-300 focus-within:shadow-[0_8px_34px_rgba(37,99,235,0.12)] sm:p-3">
+          <div className={`alad-chat-composer-surface relative mx-auto max-w-3xl rounded-[1.4rem] border border-slate-200 bg-white p-2.5 shadow-[0_8px_30px_rgba(15,23,42,0.07)] transition focus-within:border-blue-300 focus-within:shadow-[0_8px_34px_rgba(37,99,235,0.12)] sm:p-3 ${isGenerating ? "is-generating" : ""}`} aria-busy={isGenerating} data-generation-state={isGenerating ? "active" : "idle"}>
             {composerMenuOpen && (
               <div id="composer-prompt-menu" role="group" aria-label="Starter prompts" className="absolute bottom-[calc(100%+0.6rem)] left-0 z-30 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
                 <p className="px-2.5 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Start with a prompt</p>
@@ -520,7 +520,7 @@ export function Assistant() {
               {isGenerating ? (
                 <button type="button" onClick={() => active && void conversationManager.cancel(active.id)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-rose-600 text-white shadow-sm shadow-rose-200 transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-100" aria-label="Stop response" title="Stop response"><Square size={14} fill="currentColor" /></button>
               ) : (
-                <button type="button" onClick={() => void sendMessage()} disabled={!active || !draft.trim()} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-white shadow-sm shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none" aria-label="Send message" title={draft.trim() ? 'Send message' : 'Write a message to send'}><ArrowUp size={19} strokeWidth={2.5} /></button>
+                <button type="button" onClick={() => void sendMessage()} disabled={!active || !draft.trim()} className={`alad-send-button grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-white shadow-sm shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none ${draft.trim() ? 'has-draft' : ''}`} aria-label="Send message" title={draft.trim() ? 'Send message' : 'Write a message to send'}><Send size={19} strokeWidth={2} className="alad-send-icon" /></button>
               )}
             </div>
           </div>

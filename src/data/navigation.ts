@@ -9,6 +9,7 @@ import {
   FolderClosed,
   Terminal,
   Settings,
+  UserRound,
   BrainCircuit,
 } from 'lucide-react'
 
@@ -22,6 +23,7 @@ export const navigationItems = [
   { label: 'Calendar', path: '/calendar', icon: CalendarDays, group: 'Organise' },
   { label: 'Files', path: '/files', icon: FolderClosed, group: 'Organise' },
   { label: 'Developer Tools', path: '/developer', icon: Terminal, group: 'Tools' },
+  { label: 'Account', path: '/account', icon: UserRound, group: 'Account' },
   { label: 'Settings', path: '/settings', icon: Settings, group: 'Account' },
   { label: 'Memory', path: '/memory', icon: BrainCircuit, group: 'Think' },
 ]

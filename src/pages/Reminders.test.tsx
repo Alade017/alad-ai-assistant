@@ -91,12 +91,15 @@ describe('Reminders page service integration', () => {
 
     expect(mockReminderService.createReminder).toHaveBeenCalledWith({
       title: 'New reminder',
-      date: 'Today',
-      time: '5:00 PM',
+      date: expect.any(String),
+      time: expect.any(String),
+      scheduledAt: expect.any(String),
+      timeZone: expect.any(String),
       repeat: 'None',
       completed: false,
     })
     expect(view.container.textContent).toContain('New reminder')
+    expect(mockReminderService.createReminder.mock.calls[0][0].scheduledAt).toBeTruthy()
     unmount(view)
   })
 

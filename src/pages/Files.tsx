@@ -27,13 +27,13 @@ export function Files() {
   ]
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="alad-secondary-page alad-files-page mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
       <PageHeader eyebrow="Workspace library" title="Files" description="Local preview only · files are not uploaded to a server." actions={<button type="button" onClick={() => inputRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">
           <Upload size={16} /> Upload file
         </button>} />
       <input ref={inputRef} type="file" multiple className="hidden" onChange={(event) => handleFiles(event.target.files)} />
 
-      <section aria-label="File summary" className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <section aria-label="File summary" className="alad-file-summary mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {summaries.map(({ label, count, icon: Icon, detail }) => (
           <div key={label} className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm shadow-slate-100/70">
             <div className="flex items-center justify-between gap-3">
@@ -46,13 +46,13 @@ export function Files() {
         ))}
       </section>
 
-      <div className="mb-4 flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 transition focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50">
+      <div className="alad-page-search mb-4 flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 transition focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50">
         <Search size={16} className="shrink-0 text-slate-400" />
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search files by name" aria-label="Search files by name" className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
         {search && <span role="status" className="text-xs tabular-nums text-slate-400">{visible.length} found</span>}
       </div>
 
-      <section aria-label="Your files" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-100/70">
+      <section aria-label="Your files" className="alad-file-list overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-100/70">
         {visible.length > 0 ? visible.map((file) => {
           const isImage = file.type === 'Image' || file.type.toLowerCase().startsWith('image/')
           const Icon = isImage ? Image : FileText

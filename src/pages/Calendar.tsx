@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ChevronLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react'
 import type { CalendarEvent } from '../types/domain'
+import { DateField, SelectField, TimeField } from '../components/ui/PickerFields'
 import { services } from '../services/serviceRegistry'
 
 type CalendarView = 'Month' | 'Week' | 'Day'
@@ -122,9 +123,9 @@ export function Calendar() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6 lg:p-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+    <div className="alad-secondary-page alad-calendar-page mx-auto max-w-6xl space-y-5 p-4 sm:p-6 lg:p-8">
+      <header aria-label="Calendar navigation" className="alad-calendar-header flex flex-wrap items-end justify-between gap-4">
+        <div className="alad-calendar-period min-w-0">
           <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">Your schedule</p>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => movePeriod(-1)} aria-label={`Previous ${view.toLowerCase()}`} className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"><ChevronLeft size={16} /></button>
@@ -133,7 +134,7 @@ export function Calendar() {
             <button type="button" onClick={() => setAnchorDate(new Date())} className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">Today</button>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="alad-calendar-controls flex items-center gap-2">
           <div role="group" aria-label="Calendar view" className="flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
             {(['Month', 'Week', 'Day'] as const).map((item) => <button key={item} type="button" aria-pressed={view === item} onClick={() => setView(item)} className={`h-8 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 ${view === item ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}`}>{item}</button>)}
           </div>
@@ -144,7 +145,7 @@ export function Calendar() {
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
       {view === 'Month' ? (
-        <section aria-label="Monthly calendar" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section aria-label="Monthly calendar" className="alad-calendar-surface overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => <div key={day} className="py-2.5">{day}</div>)}
           </div>
@@ -167,7 +168,7 @@ export function Calendar() {
           </div>
         </section>
       ) : (
-        <section aria-label={`${view} calendar`} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <section aria-label={`${view} calendar`} className="alad-calendar-surface rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
           {loading ? <p className="py-8 text-sm text-slate-500">Loading events...</p> : (
             <div className="space-y-3">
               {visibleDays.map((day) => {
@@ -202,12 +203,12 @@ export function Calendar() {
             <div className="mt-5 space-y-3">
               <label className="block text-xs font-semibold text-slate-600">Title<input autoFocus required value={draft.title} onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>
               <div className="grid grid-cols-2 gap-3">
-                <label className="block text-xs font-semibold text-slate-600">Date<input required type="date" value={draft.date} onChange={(event) => setDraft((current) => ({ ...current, date: event.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>
-                <label className="block text-xs font-semibold text-slate-600">Time<input required type="time" value={draft.time} onChange={(event) => setDraft((current) => ({ ...current, time: event.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>
+                <label className="block text-xs font-semibold text-slate-600">Date<DateField value={draft.date} onChange={date => setDraft(current => ({ ...current, date }))} required /></label>
+                <label className="block text-xs font-semibold text-slate-600">Time<TimeField value={draft.time} onChange={time => setDraft(current => ({ ...current, time }))} /></label>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block text-xs font-semibold text-slate-600">Duration<input required value={draft.duration} onChange={(event) => setDraft((current) => ({ ...current, duration: event.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>
-                <label className="block text-xs font-semibold text-slate-600">Color<select value={draft.color} onChange={(event) => setDraft((current) => ({ ...current, color: event.target.value as CalendarEvent['color'] }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50"><option value="blue">Blue</option><option value="violet">Violet</option><option value="amber">Amber</option><option value="emerald">Emerald</option></select></label>
+                <label className="block text-xs font-semibold text-slate-600">Color<SelectField ariaLabel="Event color" value={draft.color} onChange={color => setDraft(current => ({ ...current, color: color as CalendarEvent["color"] }))} options={[{value:"blue",label:"Blue"},{value:"violet",label:"Violet"},{value:"amber",label:"Amber"},{value:"emerald",label:"Emerald"}]} /></label>
               </div>
             </div>
             {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}

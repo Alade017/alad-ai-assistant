@@ -350,3 +350,57 @@ html[data-theme="dark"] .alad-workspace input[type=date],html[data-theme="dark"]
 @media(prefers-reduced-motion:reduce){
   .alad-workspace input,.alad-workspace textarea,.alad-workspace select{transition:none}
 }
+
+
+/* Settings theme choices must retain their content-driven dimensions. */
+.alad-settings-card button.alad-settings-theme-option[aria-pressed]{
+  width:100%;
+  height:auto;
+  min-height:126px;
+  justify-content:flex-start;
+}
+.alad-settings-theme-copy{min-width:0}
+.alad-settings-theme-copy small{font-size:10px;line-height:1.5}
+.alad-settings-theme-check{margin-top:auto}
+@media(max-width:760px){
+  .alad-settings-theme-option{min-height:116px}
+}
+@media(max-width:520px){
+  .alad-settings-theme-option{min-height:124px;padding:11px 9px}
+  .alad-settings-theme-copy small{font-size:9px}
+}
+
+/* Account workspace — local profile controls only; authentication remains unconnected. */
+.alad-account-page{max-width:1040px}
+.alad-account-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:16px}
+.alad-account-card{min-width:0;padding:22px;border:1px solid #e5eaf2;border-radius:18px;background:#fff;box-shadow:0 9px 26px rgba(26,45,80,.035)}
+.alad-account-identity{display:flex;align-items:center;gap:15px}
+.alad-account-avatar{display:grid;place-items:center;flex:0 0 auto;width:54px;height:54px;border:1px solid #dce5fb;border-radius:17px;background:linear-gradient(145deg,#edf4ff,#f2edff);color:#526ed0;font-size:18px;font-weight:750}
+.alad-account-identity h3{font-size:15px;font-weight:750;letter-spacing:-.02em;color:#1d2b47}
+.alad-account-identity p{margin-top:4px;font-size:11px;color:#8793a6}
+.alad-account-status{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 10px;border:1px solid #dcefe7;border-radius:999px;background:#f3fbf7;color:#247b5b;font-size:10px;font-weight:700}
+.alad-account-status:before{width:6px;height:6px;border-radius:50%;background:#31a77a;content:""}
+.alad-account-card h2{font-size:13px;font-weight:750;letter-spacing:-.015em;color:#1d2b47}
+.alad-account-card>p{margin-top:6px;font-size:11px;line-height:1.7;color:#8491a5}
+.alad-account-form{display:grid;gap:8px;margin-top:22px}
+.alad-account-form label{font-size:10px;font-weight:700;color:#64728a}
+.alad-account-form input{width:100%;height:43px;padding:0 12px;border:1px solid #e2e8f1;border-radius:11px;background:#fff;color:#263653;font-size:12px}
+.alad-account-form button,.alad-account-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:0 14px;border:0;border-radius:10px;background:#4268ce;color:#fff;font-size:11px;font-weight:700;text-decoration:none;transition:background .16s ease}
+.alad-account-form button:hover,.alad-account-link:hover{background:#3458ba}
+.alad-account-form button:disabled{cursor:not-allowed;opacity:.55}
+.alad-account-detail{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #eff2f6;font-size:11px}
+.alad-account-detail:last-child{border-bottom:0}
+.alad-account-detail span{color:#8491a5}
+.alad-account-detail strong{overflow-wrap:anywhere;text-align:right;color:#34435e;font-weight:650}
+.alad-account-notice{margin-top:14px;font-size:11px;font-weight:650;color:#16805b}
+.alad-account-notice.is-error{color:#b42332}
+.alad-account-unavailable{margin-top:16px;padding:13px;border:1px solid #e8edf5;border-radius:12px;background:#f8faff;color:#74829a;font-size:10px;line-height:1.65}
+@media(max-width:760px){.alad-account-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.alad-account-form button,.alad-account-link{transition:none}}
+html[data-theme="dark"] .alad-account-card{border-color:#2a394e;background:#172337}
+html[data-theme="dark"] .alad-account-card h2,html[data-theme="dark"] .alad-account-identity h3{color:#e6edf8}
+html[data-theme="dark"] .alad-account-identity p,html[data-theme="dark"] .alad-account-card>p,html[data-theme="dark"] .alad-account-detail span{color:#9aa9bd}
+html[data-theme="dark"] .alad-account-detail{border-color:#2a394e}
+html[data-theme="dark"] .alad-account-detail strong{color:#e2eaf6}
+html[data-theme="dark"] .alad-account-form input{border-color:#34445c;background:#1d2b40;color:#e5eaf3}
+html[data-theme="dark"] .alad-account-unavailable{border-color:#34445c;background:#1d2b40;color:#a2aec0}

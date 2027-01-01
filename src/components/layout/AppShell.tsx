@@ -32,6 +32,7 @@ const pageTitles: Record<string, string> = {
   '/files': 'Files',
   '/developer': 'Developer Tools',
   '/settings': 'Settings',
+  '/account': 'Account',
   '/memory': 'Memory',
 }
 
@@ -296,9 +297,9 @@ export function AppShell({ children }: AppShellProps) {
 
             <button
               type="button"
-              onClick={() => navigate('/settings')}
+              onClick={() => navigate('/account')}
               className="flex h-9 items-center gap-2 rounded-xl px-1.5 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"
-              aria-label="Open settings"
+              aria-label="Open account"
             >
               <span className="grid h-7 w-7 place-items-center rounded-full bg-slate-900 text-[10px] font-bold text-white">{initials}</span>
               <span className="hidden text-left md:block">

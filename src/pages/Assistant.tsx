@@ -89,6 +89,13 @@ export function Assistant() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [managerState.activeId, managerState.conversations])
 
+  useEffect(() => {
+    if (!draft && composerRef.current) {
+      composerRef.current.style.height = 'auto'
+      composerRef.current.style.overflowY = 'hidden'
+    }
+  }, [draft])
+
   const active = managerState.conversations.find((conversation) => conversation.id === managerState.activeId) ?? null
   const activeMessages = Array.isArray(active?.messages) ? active.messages.filter((message) => isChatMessage(message)) : []
   const activeInteraction = active ? managerState.interactionByConversation[active.id] ?? 'idle' : 'idle'

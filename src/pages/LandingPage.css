@@ -4,3 +4,35 @@
 @media(prefers-reduced-motion:reduce){.alad-landing *{scroll-behavior:auto!important;transition:none!important}}
 
 @media(max-width:640px){.lp-header-actions{display:none}}
+
+
+/* Consistent icon alignment and visible keyboard focus across the landing page. */
+.alad-landing button, .alad-landing a { -webkit-tap-highlight-color: transparent; }
+.alad-landing button:focus-visible, .alad-landing a:focus-visible { outline: 3px solid #8ab4ff; outline-offset: 3px; }
+.alad-landing .lp-announcement svg, .alad-landing .lp-header svg,
+.alad-landing .lp-actions svg, .alad-landing .lp-final-actions svg,
+.alad-landing .lp-benefits svg, .alad-landing .lp-cap-copy li svg,
+.alad-landing .lp-visual svg { flex: 0 0 auto; }
+.alad-landing .lp-header nav a, .alad-landing .lp-header-actions a,
+.alad-landing .lp-actions a, .alad-landing .lp-final-actions a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.alad-landing .lp-nav-cta, .alad-landing .lp-primary, .alad-landing .lp-final-primary {
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.alad-landing .lp-nav-cta:hover, .alad-landing .lp-primary:hover, .alad-landing .lp-final-primary:hover {
+  transform: translateY(-2px); box-shadow: 0 10px 24px #2878f53a;
+}
+.alad-landing .lp-menu { width: 42px; height: 42px; align-items: center; justify-content: center; }
+.alad-landing .lp-menu svg { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  .alad-landing .lp-hero-copy { animation: lp-enter 520ms cubic-bezier(.2,.7,.2,1) both; }
+  .alad-landing .lp-hero-preview { animation: lp-enter 680ms 100ms cubic-bezier(.2,.7,.2,1) both; }
+  .alad-landing .lp-window { transition: transform 220ms ease, box-shadow 220ms ease; }
+  .alad-landing .lp-window:hover { transform: translateY(-3px); box-shadow: 0 30px 72px #24365c25; }
+}
+@keyframes lp-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .alad-landing .lp-nav-cta, .alad-landing .lp-primary, .alad-landing .lp-final-primary, .alad-landing .lp-window { transition: none; }
+  .alad-landing .lp-nav-cta:hover, .alad-landing .lp-primary:hover, .alad-landing .lp-final-primary:hover, .alad-landing .lp-window:hover { transform: none; }
+}

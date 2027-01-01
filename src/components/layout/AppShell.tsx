@@ -14,6 +14,8 @@ import { navigationItems } from '../../data/navigation'
 import { useUIStore } from '../../stores/uiStore'
 import { getProfile } from '../../data/profile'
 import { AladLogo } from '../branding/AladLogo'
+import type { ApplicationSettings } from '../../types/domain'
+import { services } from '../../services/serviceRegistry'
 
 interface AppShellProps {
   children: ReactNode
@@ -44,6 +46,37 @@ export function AppShell({ children }: AppShellProps) {
   const initials = profile.name === 'Guest' ? 'G' : profile.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
   useEffect(() => setMobileMenuOpen(false), [location.pathname, setMobileMenuOpen])
+
+  useEffect(() => {
+    const root = document.documentElement
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    let currentSettings: ApplicationSettings | null = null
+    const applySettings = (settings: ApplicationSettings) => {
+      currentSettings = settings
+      const theme = settings.theme === 'System'
+        ? (media.matches ? 'dark' : 'light')
+        : settings.theme.toLowerCase()
+      root.dataset.theme = theme
+      root.dataset.compact = String(settings.compactLayout)
+      root.style.colorScheme = theme
+    }
+    const onSettingsUpdated = (event: Event) => {
+      const settings = (event as CustomEvent<ApplicationSettings>).detail
+      if (settings) applySettings(settings)
+    }
+    const onSystemThemeChange = () => {
+      if (currentSettings?.theme === 'System') applySettings(currentSettings)
+    }
+    window.addEventListener('alad:settings-updated', onSettingsUpdated)
+    media.addEventListener('change', onSystemThemeChange)
+    services.settings.getSettings().then((result) => {
+      if (result.ok) applySettings(result.data)
+    })
+    return () => {
+      window.removeEventListener('alad:settings-updated', onSettingsUpdated)
+      media.removeEventListener('change', onSystemThemeChange)
+    }
+  }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

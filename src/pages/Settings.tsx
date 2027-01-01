@@ -42,30 +42,6 @@ export function Settings() {
     return () => { active = false }
   }, [])
 
-  useEffect(() => {
-    const root = document.documentElement
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const applyTheme = () => {
-      const resolvedTheme = settings.theme === 'System'
-        ? (media.matches ? 'dark' : 'light')
-        : settings.theme.toLowerCase()
-      root.dataset.theme = resolvedTheme
-      root.style.colorScheme = resolvedTheme
-    }
-    applyTheme()
-    if (settings.theme === 'System') media.addEventListener('change', applyTheme)
-    return () => {
-      media.removeEventListener('change', applyTheme)
-      delete root.dataset.theme
-      root.style.removeProperty('color-scheme')
-    }
-  }, [settings.theme])
-
-  useEffect(() => {
-    document.documentElement.dataset.compact = String(settings.compactLayout)
-    return () => { delete document.documentElement.dataset.compact }
-  }, [settings.compactLayout])
-
   const updateSettings = async (patch: Partial<ApplicationSettings>) => {
     if (savingSettings) return
     const previous = settings
@@ -76,13 +52,18 @@ export function Settings() {
     setError(null)
     try {
       const result = await services.settings.updateSettings(updated)
-      if (result.ok) setFeedback('Your preferences have been saved on this device.')
+      if (result.ok) {
+        window.dispatchEvent(new CustomEvent<ApplicationSettings>('alad:settings-updated', { detail: updated }))
+        setFeedback('Your preferences have been saved on this device.')
+      }
       else {
         setSettings(previous)
+        window.dispatchEvent(new CustomEvent<ApplicationSettings>('alad:settings-updated', { detail: previous }))
         setError(result.error.message)
       }
     } catch (cause) {
       setSettings(previous)
+      window.dispatchEvent(new CustomEvent<ApplicationSettings>('alad:settings-updated', { detail: previous }))
       setError(cause instanceof Error ? cause.message : 'Preferences could not be saved.')
     } finally {
       setSavingSettings(false)

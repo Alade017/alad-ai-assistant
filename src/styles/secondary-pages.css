@@ -758,7 +758,7 @@ html[data-theme="dark"] .alad-workspace .alad-chat-composer-surface:focus-within
 .alad-assistant .alad-chat-history>div:nth-child(2){padding-inline:12px}
 .alad-assistant .alad-chat-history>div:nth-child(2)>div{margin-block:3px}
 .alad-assistant .alad-chat-history>div:nth-child(2)>div>button:first-child{min-height:58px}
-.alad-assistant .alad-chat-history>div:nth-child(2)>div[aria-current="page"]{background:#fff;box-shadow:0 2px 9px rgba(26,48,84,.055),inset 0 0 0 1px #e7edf6}
+.alad-assistant .alad-chat-history>div:nth-child(2)>div:has([aria-current="page"]){background:#fff;box-shadow:0 2px 9px rgba(26,48,84,.055),inset 0 0 0 1px #e7edf6}
 .alad-assistant .alad-chat-topbar{height:64px;border-color:#e8edf5;background:rgba(255,255,255,.94)}
 .alad-assistant .alad-chat-topbar>div:first-child>span{border-color:#e0e9fb;background:#f0f4ff;color:#4169c9}
 .alad-assistant .alad-chat-stage>div:nth-of-type(1){scrollbar-gutter:stable}
@@ -782,7 +782,7 @@ html[data-theme="dark"] .alad-assistant .alad-chat-history{border-color:#2b3a51;
 html[data-theme="dark"] .alad-assistant .alad-chat-history>div:first-child>button:first-child,
 html[data-theme="dark"] .alad-assistant .alad-chat-history-search{border-color:#34445c;background:#1c2b40;color:#d9e3f3}
 html[data-theme="dark"] .alad-assistant .alad-chat-history-search:focus-within{border-color:#7897e8;box-shadow:0 0 0 3px rgba(103,139,230,.17)}
-html[data-theme="dark"] .alad-assistant .alad-chat-history>div:nth-child(2)>div[aria-current="page"]{background:#22334d;box-shadow:inset 0 0 0 1px #3a4d69}
+html[data-theme="dark"] .alad-assistant .alad-chat-history>div:nth-child(2)>div:has([aria-current="page"]){background:#22334d;box-shadow:inset 0 0 0 1px #3a4d69}
 html[data-theme="dark"] .alad-assistant .alad-chat-topbar{border-color:#2b3a51;background:rgba(20,32,51,.96)}
 html[data-theme="dark"] .alad-assistant .alad-chat-composer-surface{border-color:#34445c;background:#1a293e;box-shadow:0 12px 38px rgba(0,0,0,.2)}
 html[data-theme="dark"] .alad-assistant .alad-chat-composer-surface textarea{color:#e1e9f5}

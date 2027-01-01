@@ -161,14 +161,14 @@ export function AppShell({ children }: AppShellProps) {
             <motion.button
               type="button"
               aria-label="Close navigation overlay"
-              className="fixed inset-0 z-40 bg-slate-950/25 lg:hidden"
+              className="alad-mobile-navigation-backdrop fixed inset-0 z-40 bg-slate-950/25 lg:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileMenuOpen(false)}
             />
             <motion.div
-              className="fixed inset-y-0 left-0 z-50 w-[min(86vw,300px)] shadow-2xl lg:hidden"
+              className="alad-mobile-navigation fixed inset-y-0 left-0 z-50 w-[min(86vw,300px)] shadow-2xl lg:hidden"
               id="mobile-navigation-panel"
               role="region"
               aria-label="Mobile navigation panel"

@@ -106,10 +106,10 @@ export function Conversations() {
       </section>
 
       {renameId && (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/30 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Rename conversation">
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/30 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="rename-conversation-title">
           <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl shadow-slate-950/15">
-            <h2 className="text-base font-bold text-slate-950">Rename conversation</h2>
-            <input value={renameValue} onChange={(event) => setRenameValue(event.target.value)} aria-label="Conversation title" className="mt-4 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50" />
+            <h2 id="rename-conversation-title" className="text-base font-bold text-slate-950">Rename conversation</h2>
+            <input value={renameValue} onChange={(event) => setRenameValue(event.target.value)} aria-label="Conversation title" className="mt-4 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50 focus-visible:ring-4 focus-visible:ring-blue-100" />
             {renameError && <p role="alert" className="mt-2 text-sm text-red-600">{renameError}</p>}
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" disabled={renamePending} onClick={() => { setRenameId(null); setRenameError(null) }} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:opacity-50">Cancel</button>
@@ -120,13 +120,13 @@ export function Conversations() {
       )}
 
       {deleteId && (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/25 p-4" role="dialog" aria-modal="true" aria-label="Delete conversation">
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/25 p-4" role="dialog" aria-modal="true" aria-labelledby="delete-conversation-title" aria-describedby="delete-conversation-description">
           <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
-            <h2 className="text-base font-bold text-slate-950">Delete conversation?</h2>
-            <p className="mt-2 text-sm text-slate-500">This removes the conversation and its messages from this browser.</p>
+            <h2 id="delete-conversation-title" className="text-base font-bold text-slate-950">Delete conversation?</h2>
+            <p id="delete-conversation-description" className="mt-2 text-sm text-slate-500">This removes the conversation and its messages from this browser.</p>
             {deleteError && <p role="alert" className="mt-2 text-sm text-red-600">{deleteError}</p>}
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" disabled={deletePending} onClick={() => { setDeleteId(null); setDeleteError(null) }} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 disabled:opacity-50">Cancel</button>
+              <button type="button" disabled={deletePending} onClick={() => { setDeleteId(null); setDeleteError(null) }} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:opacity-50">Cancel</button>
               <button type="button" disabled={deletePending} onClick={() => void deleteConversation()} className="h-9 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100 disabled:opacity-50">{deletePending ? 'Deleting…' : 'Delete'}</button>
             </div>
           </div>

@@ -11,6 +11,7 @@ import {
   Sparkles,
   Square,
   Trash2,
+  X,
 } from 'lucide-react'
 import { conversationManager, type ConversationManagerState } from '../services/conversationManager'
 import { isChatMessage } from '../types/conversation'
@@ -76,6 +77,13 @@ export function Assistant() {
   const [deletePending, setDeletePending] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
   const composerRef = useRef<HTMLTextAreaElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const dialogTriggerRef = useRef<HTMLButtonElement | null>(null)
+  const renameInputRef = useRef<HTMLInputElement>(null)
+  const deleteCancelRef = useRef<HTMLButtonElement>(null)
+  const mobileHistoryPanelRef = useRef<HTMLElement>(null)
+  const mobileHistoryTriggerRef = useRef<HTMLButtonElement>(null)
+  const mobileHistoryCloseRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const unsubscribe = conversationManager.subscribe(setManagerState)
@@ -95,6 +103,78 @@ export function Assistant() {
       composerRef.current.style.overflowY = 'hidden'
     }
   }, [draft])
+
+  useEffect(() => {
+    if (!mobileHistoryOpen) {
+      mobileHistoryTriggerRef.current?.focus()
+      return
+    }
+    mobileHistoryCloseRef.current?.focus()
+    const onHistoryKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileHistoryOpen(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+      const focusable = mobileHistoryPanelRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])')
+      if (!focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    window.addEventListener('keydown', onHistoryKeyDown)
+    return () => window.removeEventListener('keydown', onHistoryKeyDown)
+  }, [mobileHistoryOpen])
+
+  useEffect(() => {
+    if (renameId) {
+      renameInputRef.current?.focus()
+      return
+    }
+    if (deleteId) {
+      deleteCancelRef.current?.focus()
+      return
+    }
+    dialogTriggerRef.current?.focus()
+    dialogTriggerRef.current = null
+  }, [renameId, deleteId])
+
+  useEffect(() => {
+    if (!renameId && !deleteId) return
+    const onDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (renamePending || deletePending) return
+        if (renameId) {
+          setRenameId(null)
+          setRenameError(null)
+        } else {
+          setDeleteId(null)
+          setDeleteError(null)
+        }
+        return
+      }
+      if (event.key !== 'Tab') return
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])')
+      if (!focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    window.addEventListener('keydown', onDialogKeyDown)
+    return () => window.removeEventListener('keydown', onDialogKeyDown)
+  }, [renameId, deleteId, renamePending, deletePending])
 
   const active = managerState.conversations.find((conversation) => conversation.id === managerState.activeId) ?? null
   const activeMessages = Array.isArray(active?.messages) ? active.messages.filter((message) => isChatMessage(message)) : []
@@ -127,7 +207,8 @@ export function Assistant() {
     await conversationManager.retry(active.id)
   }
 
-  const beginRename = (id: string, title: string) => {
+  const beginRename = (id: string, title: string, trigger: HTMLButtonElement) => {
+    dialogTriggerRef.current = trigger
     setRenameId(id)
     setRenameValue(title)
     setRenameError(null)
@@ -173,10 +254,17 @@ export function Assistant() {
         <button type="button" aria-label="Close conversation history" onClick={() => setMobileHistoryOpen(false)} className="fixed inset-0 z-40 bg-slate-950/30 md:hidden" />
       )}
       <aside
+        ref={mobileHistoryPanelRef}
         aria-label="Conversation history"
+        role={mobileHistoryOpen ? 'dialog' : undefined}
+        aria-modal={mobileHistoryOpen || undefined}
         className={`${mobileHistoryOpen ? 'fixed inset-y-0 left-0 z-50 flex w-[min(86vw,320px)] shadow-2xl' : 'hidden'} shrink-0 flex-col border-r border-slate-200 bg-slate-50/95 md:relative md:inset-auto md:z-auto md:flex md:w-[244px] md:shadow-none`}
       >
         <div className="p-3">
+          <div className="mb-2 flex items-center justify-between px-1 md:hidden">
+            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">History</span>
+            <button ref={mobileHistoryCloseRef} type="button" onClick={() => setMobileHistoryOpen(false)} aria-label="Close conversation history" className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"><X size={16} /></button>
+          </div>
           <button
             type="button"
             onClick={() => void startNewConversation()}
@@ -217,7 +305,7 @@ export function Assistant() {
               </button>
               <button
                 type="button"
-                onClick={() => beginRename(conversation.id, conversation.title)}
+                onClick={(event) => beginRename(conversation.id, conversation.title, event.currentTarget)}
                 className="mr-1 grid h-8 w-8 place-items-center rounded-lg text-slate-400 opacity-0 transition hover:bg-slate-100 hover:text-blue-600 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
                 aria-label={`Rename ${conversation.title}`}
               >
@@ -226,7 +314,7 @@ export function Assistant() {
               {managerState.conversations.length > 1 && (
                 <button
                   type="button"
-                  onClick={() => { setDeleteError(null); setDeleteId(conversation.id) }}
+                  onClick={(event) => { dialogTriggerRef.current = event.currentTarget; setDeleteError(null); setDeleteId(conversation.id) }}
                   className="mr-2 grid h-8 w-8 place-items-center rounded-lg text-slate-400 opacity-0 transition hover:bg-slate-100 hover:text-red-500 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
                   aria-label={`Delete ${conversation.title}`}
                 >
@@ -241,7 +329,7 @@ export function Assistant() {
       <section className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-800">
-            <button type="button" onClick={() => setMobileHistoryOpen(true)} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-offset-2 md:hidden" aria-label="Open conversation history"><Menu size={17} /></button>
+            <button type="button" ref={mobileHistoryTriggerRef} onClick={() => setMobileHistoryOpen(true)} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-offset-2 md:hidden" aria-label="Open conversation history"><Menu size={17} /></button>
             <Sparkles size={16} className="text-blue-600" /> ALAD Intelligence
             <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Demo</span>
           </div>
@@ -355,11 +443,12 @@ export function Assistant() {
       </section>
 
       {renameId && (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/25 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="assistant-rename-title">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/25 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="assistant-rename-title" aria-describedby="assistant-rename-description">
+          <div ref={dialogRef} className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
             <h2 id="assistant-rename-title" className="text-base font-bold text-slate-950">Rename conversation</h2>
+            <p id="assistant-rename-description" className="mt-1 text-xs text-slate-500">Choose a short title that makes this conversation easy to find.</p>
             <label className="sr-only" htmlFor="assistant-rename-input">Conversation title</label>
-            <input id="assistant-rename-input" value={renameValue} onChange={(event) => setRenameValue(event.target.value)} className="mt-4 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50 focus-visible:ring-4 focus-visible:ring-blue-100" />
+            <input ref={renameInputRef} id="assistant-rename-input" value={renameValue} onChange={(event) => setRenameValue(event.target.value)} className="mt-4 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50 focus-visible:ring-4 focus-visible:ring-blue-100" />
             {renameError && <p role="alert" className="mt-2 text-sm text-red-600">{renameError}</p>}
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" disabled={renamePending} onClick={() => { setRenameId(null); setRenameError(null) }} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:opacity-50">Cancel</button>
@@ -371,12 +460,12 @@ export function Assistant() {
 
       {deleteId && (
         <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/25 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="assistant-delete-title" aria-describedby="assistant-delete-description">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+          <div ref={dialogRef} className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
             <h2 id="assistant-delete-title" className="text-base font-bold text-slate-950">Delete conversation?</h2>
             <p id="assistant-delete-description" className="mt-2 text-sm text-slate-500">This removes the conversation and its messages from this browser.</p>
             {deleteError && <p role="alert" className="mt-2 text-sm text-red-600">{deleteError}</p>}
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" disabled={deletePending} onClick={() => { setDeleteId(null); setDeleteError(null) }} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:opacity-50">Cancel</button>
+              <button ref={deleteCancelRef} type="button" disabled={deletePending} onClick={() => { setDeleteId(null); setDeleteError(null) }} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:opacity-50">Cancel</button>
               <button type="button" disabled={deletePending} onClick={() => void confirmDelete()} className="h-9 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100 disabled:opacity-50">{deletePending ? 'Deleting…' : 'Delete'}</button>
             </div>
           </div>

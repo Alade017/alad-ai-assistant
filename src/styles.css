@@ -167,3 +167,8 @@ li,
 label {
     font-weight: 400;
 }
+
+html[data-compact="true"] .group.flex.items-center.gap-3.border-b,
+html[data-compact="true"] .group.flex.min-w-0.items-center.gap-3.border-b {
+    padding-block: 0.5rem;
+}

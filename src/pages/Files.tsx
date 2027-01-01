@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { FileText, Image, Search, Trash2, Upload } from 'lucide-react'
+import { PageHeader } from '../components/layout/PageHeader'
 
 interface LocalFile { id: string; name: string; size: string; type: string; url?: string }
 
@@ -27,17 +28,10 @@ export function Files() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-600">Workspace library</p>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Files</h2>
-          <p className="mt-1 text-sm text-slate-500">Local preview only · files are not uploaded to a server.</p>
-        </div>
-        <button type="button" onClick={() => inputRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">
+      <PageHeader eyebrow="Workspace library" title="Files" description="Local preview only · files are not uploaded to a server." actions={<button type="button" onClick={() => inputRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">
           <Upload size={16} /> Upload file
-        </button>
-        <input ref={inputRef} type="file" multiple className="hidden" onChange={(event) => handleFiles(event.target.files)} />
-      </header>
+        </button>} />
+      <input ref={inputRef} type="file" multiple className="hidden" onChange={(event) => handleFiles(event.target.files)} />
 
       <section aria-label="File summary" className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {summaries.map(({ label, count, icon: Icon, detail }) => (

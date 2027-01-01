@@ -49,12 +49,12 @@ export function AppShell({ children }: AppShellProps) {
 
   useEffect(() => {
     const root = document.documentElement
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)')
     let currentSettings: ApplicationSettings | null = null
     const applySettings = (settings: ApplicationSettings) => {
       currentSettings = settings
       const theme = settings.theme === 'System'
-        ? (media.matches ? 'dark' : 'light')
+        ? (media?.matches ? 'dark' : 'light')
         : settings.theme.toLowerCase()
       root.dataset.theme = theme
       root.dataset.compact = String(settings.compactLayout)
@@ -68,13 +68,13 @@ export function AppShell({ children }: AppShellProps) {
       if (currentSettings?.theme === 'System') applySettings(currentSettings)
     }
     window.addEventListener('alad:settings-updated', onSettingsUpdated)
-    media.addEventListener('change', onSystemThemeChange)
+    media?.addEventListener('change', onSystemThemeChange)
     services.settings.getSettings().then((result) => {
       if (result.ok) applySettings(result.data)
     })
     return () => {
       window.removeEventListener('alad:settings-updated', onSettingsUpdated)
-      media.removeEventListener('change', onSystemThemeChange)
+      media?.removeEventListener('change', onSystemThemeChange)
     }
   }, [])
 

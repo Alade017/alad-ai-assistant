@@ -20,7 +20,7 @@ const capabilities = [
   { tag: 'PRODUCTIVITY', title: 'Tasks, calendar, notes and reminders in one calm workspace.', text: 'Move between planning and doing without scattering your day across disconnected tools. Your everyday work stays easy to return to.', bullets: ['Track tasks and simple priorities', 'Keep notes beside the work they support', 'See calendar events and reminders together'], icon: CalendarDays, visual: 'productivity' },
 ]
 function ProductPreview() {
-  return <div className="lp-window">
+  return <div className="lp-window" aria-hidden="true">
     <div className="lp-windowbar"><span className="lp-dots"><i/><i/><i/></span><span className="lp-address">✦ &nbsp; ALAD / workspace</span><span className="lp-avatar">A</span></div>
     <div className="lp-workspace">
       <aside className="lp-sidebar"><AladLogo size={25}/><span className="lp-preview-action"><Sparkles size={13}/> New conversation</span><small>WORKSPACE</small><span className="selected"><MessageCircle/> Assistant</span><span><MessagesSquare/> Conversations</span><span><Check/> Tasks</span><span><CalendarDays/> Calendar</span><span><FileText/> Notes</span><span><FolderClosed/> Files</span><div className="lp-side-memory"><BrainCircuit/> Memory</div></aside>

@@ -404,3 +404,146 @@ html[data-theme="dark"] .alad-account-detail{border-color:#2a394e}
 html[data-theme="dark"] .alad-account-detail strong{color:#e2eaf6}
 html[data-theme="dark"] .alad-account-form input{border-color:#34445c;background:#1d2b40;color:#e5eaf3}
 html[data-theme="dark"] .alad-account-unavailable{border-color:#34445c;background:#1d2b40;color:#a2aec0}
+
+
+/* Refined native date, time and select controls.
+   Keep native picker behavior and keyboard accessibility; polish the field surface. */
+.alad-workspace select{
+  min-height:46px;
+  padding:0 42px 0 14px;
+  border:1px solid #dce4ef;
+  border-radius:13px;
+  background-color:#fff;
+  background-position:right 13px center;
+  background-size:15px 15px;
+  box-shadow:0 1px 2px rgba(22,37,63,.035),inset 0 1px 0 rgba(255,255,255,.8);
+  color:#263650;
+  font-size:12.5px;
+  font-weight:550;
+  letter-spacing:-.01em;
+}
+.alad-workspace select:hover:not(:disabled){
+  border-color:#c4d1e3;
+  background-color:#fcfdff;
+}
+.alad-workspace select:focus-visible{
+  border-color:#7899e7;
+  box-shadow:0 0 0 4px rgba(67,108,207,.12),0 2px 5px rgba(32,55,99,.04);
+}
+.alad-workspace select option{
+  padding:9px 12px;
+  font-size:13px;
+}
+.alad-workspace input[type=date],
+.alad-workspace input[type=time],
+.alad-workspace input[type=datetime-local]{
+  min-height:46px;
+  padding:0 12px 0 14px;
+  border:1px solid #dce4ef;
+  border-radius:13px;
+  background:linear-gradient(180deg,#fff 0%,#fcfdff 100%);
+  box-shadow:0 1px 2px rgba(22,37,63,.035),inset 0 1px 0 rgba(255,255,255,.8);
+  color:#263650;
+  font-size:12.5px;
+  font-weight:550;
+  letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;
+  color-scheme:light;
+}
+.alad-workspace input[type=date]:hover:not(:disabled),
+.alad-workspace input[type=time]:hover:not(:disabled),
+.alad-workspace input[type=datetime-local]:hover:not(:disabled){
+  border-color:#c4d1e3;
+  background-color:#fcfdff;
+}
+.alad-workspace input[type=date]:focus-visible,
+.alad-workspace input[type=time]:focus-visible,
+.alad-workspace input[type=datetime-local]:focus-visible{
+  border-color:#7899e7;
+  outline:0;
+  box-shadow:0 0 0 4px rgba(67,108,207,.12),0 2px 5px rgba(32,55,99,.04);
+}
+.alad-workspace input[type=date]::-webkit-calendar-picker-indicator,
+.alad-workspace input[type=time]::-webkit-calendar-picker-indicator,
+.alad-workspace input[type=datetime-local]::-webkit-calendar-picker-indicator{
+  width:18px;
+  height:18px;
+  margin:0 0 0 9px;
+  padding:3px;
+  border-radius:6px;
+  background-color:#edf3ff;
+  cursor:pointer;
+  opacity:.9;
+  filter:invert(34%) sepia(31%) saturate(1390%) hue-rotate(190deg) brightness(91%) contrast(89%);
+}
+.alad-workspace input[type=date]::-webkit-calendar-picker-indicator:hover,
+.alad-workspace input[type=time]::-webkit-calendar-picker-indicator:hover,
+.alad-workspace input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{
+  background-color:#dfe9ff;
+}
+.alad-workspace label:has(>input[type=date]),
+.alad-workspace label:has(>input[type=time]),
+.alad-workspace label:has(>input[type=datetime-local]),
+.alad-workspace label:has(>select){
+  min-width:0;
+  color:#53627a;
+  font-size:11px;
+  font-weight:650;
+  letter-spacing:-.005em;
+}
+.alad-workspace label:has(>input[type=date])>input,
+.alad-workspace label:has(>input[type=time])>input,
+.alad-workspace label:has(>input[type=datetime-local])>input,
+.alad-workspace label:has(>select)>select{
+  margin-top:7px;
+  width:100%;
+}
+.alad-calendar-page input[type=date],
+.alad-calendar-page input[type=time],
+.alad-reminders-page input[type=date],
+.alad-reminders-page input[type=time]{
+  min-height:46px;
+  border-radius:13px;
+}
+.alad-calendar-page select,
+.alad-reminders-page select{
+  min-height:46px;
+  border-radius:13px;
+}
+html[data-theme="dark"] .alad-workspace select,
+html[data-theme="dark"] .alad-workspace input[type=date],
+html[data-theme="dark"] .alad-workspace input[type=time],
+html[data-theme="dark"] .alad-workspace input[type=datetime-local]{
+  border-color:#3a4b64;
+  background-color:#1d2b40;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.025),transparent);
+  color:#e2eaf6;
+  color-scheme:dark;
+  box-shadow:0 1px 2px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.025);
+}
+html[data-theme="dark"] .alad-workspace select:hover:not(:disabled),
+html[data-theme="dark"] .alad-workspace input[type=date]:hover:not(:disabled),
+html[data-theme="dark"] .alad-workspace input[type=time]:hover:not(:disabled),
+html[data-theme="dark"] .alad-workspace input[type=datetime-local]:hover:not(:disabled){
+  border-color:#526787;
+  background-color:#22324a;
+}
+html[data-theme="dark"] .alad-workspace input[type=date]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] .alad-workspace input[type=time]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] .alad-workspace input[type=datetime-local]::-webkit-calendar-picker-indicator{
+  background-color:#2b3d59;
+  filter:invert(78%) sepia(13%) saturate(699%) hue-rotate(186deg) brightness(103%) contrast(91%);
+}
+html[data-theme="dark"] .alad-workspace label:has(>input[type=date]),
+html[data-theme="dark"] .alad-workspace label:has(>input[type=time]),
+html[data-theme="dark"] .alad-workspace label:has(>input[type=datetime-local]),
+html[data-theme="dark"] .alad-workspace label:has(>select){color:#aebbd0}
+@media(max-width:640px){
+  .alad-workspace select,
+  .alad-workspace input[type=date],
+  .alad-workspace input[type=time],
+  .alad-workspace input[type=datetime-local]{
+    min-height:48px;
+    font-size:16px;
+  }
+}

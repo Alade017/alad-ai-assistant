@@ -31,6 +31,11 @@ export function Notes() {
   }, [])
 
   const [search, setSearch] = useState('')
+  const [titleDraft, setTitleDraft] = useState('')
+
+  useEffect(() => {
+    setTitleDraft(active?.title ?? '')
+  }, [active?.id, active?.title])
 
   const addNote = async () => {
     setError(null)
@@ -164,9 +169,17 @@ export function Notes() {
             <div>
               <input
                 aria-label="Note title"
-                value={active.title}
-                onChange={(event) => updateNote({ title: event.target.value })}
-                className="w-full rounded-lg text-2xl font-bold tracking-tight text-slate-950 outline-none placeholder:text-slate-300 focus-visible:ring-2 focus-visible:ring-blue-100 sm:text-3xl"
+                value={titleDraft}
+                onChange={(event) => setTitleDraft(event.target.value)}
+                onBlur={() => {
+                  const title = titleDraft.trim() || 'Untitled note'
+                  setTitleDraft(title)
+                  if (title !== active.title) void updateNote({ title })
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') event.currentTarget.blur()
+                }}
+                className="alad-note-title w-full rounded-xl px-3 py-2 text-2xl font-bold tracking-tight text-slate-950 outline-none placeholder:text-slate-300 focus-visible:ring-2 focus-visible:ring-blue-100 sm:text-3xl"
               />
               <div className="mt-3 flex items-center gap-2">
                 <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-500">{active.category}</span>
@@ -177,7 +190,7 @@ export function Notes() {
                 value={active.content}
                 onChange={(event) => updateNote({ content: event.target.value })}
                 placeholder="Start writing in Markdown…"
-                className="mt-6 min-h-[min(48vh,32rem)] w-full resize-y rounded-lg text-sm leading-7 text-slate-700 outline-none placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-blue-100"
+                className="alad-note-content mt-6 min-h-[min(58vh,44rem)] w-full resize-y rounded-2xl border border-transparent bg-slate-50/70 px-5 py-5 text-[15px] leading-8 text-slate-700 outline-none transition placeholder:text-slate-400 hover:border-slate-200 focus:border-blue-200 focus:bg-white focus-visible:ring-4 focus-visible:ring-blue-50 sm:px-7 sm:py-6"
               />
             </div>
           ) : (

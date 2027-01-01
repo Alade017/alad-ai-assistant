@@ -145,6 +145,12 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="min-h-screen bg-[#f7f9fc] text-slate-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-blue-700 focus:shadow-lg focus:ring-4 focus:ring-blue-100"
+      >
+        Skip to main content
+      </a>
       <div className={`fixed inset-y-0 left-0 z-40 hidden transition-all duration-200 lg:block ${sidebarCollapsed ? 'w-[72px]' : 'w-[232px]'}`}>
         {sidebar}
       </div>
@@ -270,7 +276,7 @@ export function AppShell({ children }: AppShellProps) {
           </div>
         </header>
 
-        <main className="min-h-[calc(100vh-64px)]">{children}</main>
+        <main id="main-content" tabIndex={-1} className="min-h-[calc(100vh-64px)] focus:outline-none">{children}</main>
       </div>
     </div>
   )

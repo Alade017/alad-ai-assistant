@@ -14,14 +14,17 @@ export function Reminders() {
   const [pendingId, setPendingId] = useState<string | null>(null)
 
   const loadReminders = useCallback(async () => {
-    setLoading(true)
-    setLoadError(null)
     try {
       const result = await services.reminders.getReminders()
-      if (result.ok) setItems(result.data)
-      else setLoadError(result.error.message)
-    } catch (error) {
-      setLoadError(error instanceof Error ? error.message : 'Reminders could not be loaded.')
+
+      if (result.success) {
+        setItems(result.data)
+        setLoadError(null)
+      } else {
+        setLoadError(result.error.message)
+      }
+    } catch {
+      setLoadError('Failed to load reminders.')
     } finally {
       setLoading(false)
     }
@@ -104,7 +107,11 @@ export function Reminders() {
       {loadError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <span>{loadError}</span>
-          <button type="button" onClick={() => void loadReminders()} className="font-semibold underline">Retry loading</button>
+          <button type="button" onClick={() => {
+            setLoading(true)
+            setLoadError(null)
+            void loadReminders()
+          }}className="font-semibold underline">Retry loading</button>
         </div>
       )}
       {mutationError && <p role="alert" className="text-sm text-red-700">{mutationError}</p>}
@@ -127,7 +134,7 @@ export function Reminders() {
           <Plus size={18} />
         </button>
       </div>
-      {loading ? (
+      loading ? (
         <div role="status" className="py-16 text-center text-sm text-slate-500">Loading reminders…</div>
       ) : loadError ? null : items.length > 0 ? (
         <div className="grid gap-3 md:grid-cols-2">
@@ -178,7 +185,7 @@ export function Reminders() {
             There are no reminders to show. Add a reminder above to keep your next important moment in view.
           </p>
         </section>
-      )}
+      )
     </div>
   )
 }

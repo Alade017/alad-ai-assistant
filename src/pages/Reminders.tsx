@@ -3,6 +3,7 @@ import { Bell, CalendarClock, Check, Plus, Trash2 } from 'lucide-react'
 import type { Reminder } from '../types/domain'
 import { services } from '../services/serviceRegistry'
 import { PageHeader } from '../components/layout/PageHeader'
+import { DateField, SelectField, TimeField } from '../components/ui/PickerFields'
 
 function localDateValue(date: Date) { return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-') }
 function nextTimeValue(date: Date) { const next = new Date(date); next.setMinutes(Math.ceil(next.getMinutes() / 15) * 15, 0, 0); return String(next.getHours()).padStart(2, '0') + ':' + String(next.getMinutes()).padStart(2, '0') }
@@ -137,9 +138,9 @@ export function Reminders() {
           <input aria-label="New reminder title" required value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Submit project proposal" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-50" />
         </label>
         <div className="grid gap-3 sm:grid-cols-3">
-          <label className="grid gap-1.5 text-xs font-semibold text-slate-600">Date<input aria-label="Reminder date" type="date" required value={date} onChange={(event) => setDate(event.target.value)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>
-          <label className="grid gap-1.5 text-xs font-semibold text-slate-600">Time<input aria-label="Reminder time" type="time" required value={time} onChange={(event) => setTime(event.target.value)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>
-          <label className="grid gap-1.5 text-xs font-semibold text-slate-600">Repeat<select aria-label="Reminder repeat" value={repeat} onChange={(event) => setRepeat(event.target.value as "None" | "Daily" | "Weekly" | "Monthly")} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50"><option value="None">Does not repeat</option><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option></select></label>
+          <label className="grid gap-1.5 text-xs font-semibold text-slate-600">Date<DateField value={date} onChange={setDate} required /></label>
+          <label className="grid gap-1.5 text-xs font-semibold text-slate-600">Time<TimeField value={time} onChange={setTime} /></label>
+          <label className="grid gap-1.5 text-xs font-semibold text-slate-600">Repeat<SelectField ariaLabel="Reminder repeat" value={repeat} onChange={value => setRepeat(value as Reminder["repeat"])} options={[{value:"None",label:"Does not repeat"},{value:"Daily",label:"Daily"},{value:"Weekly",label:"Weekly"},{value:"Monthly",label:"Monthly"}]} /></label>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3"><p className="flex items-center gap-2 text-xs text-slate-400"><CalendarClock size={15} /> Uses your device timezone</p><button type="submit" disabled={busy || !title.trim()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"><Plus size={15} /> Add reminder</button></div>
       </form>

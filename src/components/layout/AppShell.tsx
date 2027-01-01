@@ -70,7 +70,7 @@ export function AppShell({ children }: AppShellProps) {
   const pageTitle = pageTitles[location.pathname] ?? 'Assistant'
 
   const sidebar = (
-    <aside aria-label="Workspace navigation" className="flex h-full flex-col border-r border-slate-200/80 bg-white">
+    <aside aria-label="Workspace navigation" className="alad-sidebar flex h-full flex-col border-r border-slate-200/80 bg-white">
       <div className="flex h-16 items-center justify-between px-4">
         <button
           type="button"
@@ -111,7 +111,7 @@ export function AppShell({ children }: AppShellProps) {
         </button>
       </div>
 
-      <nav className="mt-5 flex-1 space-y-1 overflow-y-auto px-3" aria-label="Primary navigation">
+      <nav className="alad-primary-nav mt-5 flex-1 space-y-1 overflow-y-auto px-3" aria-label="Primary navigation">
         {['Overview', 'Think', 'Organise', 'Tools', 'Account'].map((group) => (
           <div key={group} className="space-y-1">
             {!sidebarCollapsed && <p className="px-3 pb-1 pt-3 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">{group}</p>}
@@ -144,7 +144,7 @@ export function AppShell({ children }: AppShellProps) {
   )
 
   return (
-    <div className="min-h-screen bg-[#f7f9fc] text-slate-900">
+    <div className="alad-workspace min-h-screen bg-[#f7f9fc] text-slate-900">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-blue-700 focus:shadow-lg focus:ring-4 focus:ring-blue-100"
@@ -184,7 +184,7 @@ export function AppShell({ children }: AppShellProps) {
       </AnimatePresence>
 
       <div className={`min-h-screen transition-[margin] duration-200 ${sidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-[232px]'}`}>
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur sm:px-6">
+        <header className="alad-topbar sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -276,7 +276,7 @@ export function AppShell({ children }: AppShellProps) {
           </div>
         </header>
 
-        <main id="main-content" tabIndex={-1} className="min-h-[calc(100vh-64px)] focus:outline-none">{children}</main>
+        <main id="main-content" tabIndex={-1} className="alad-main min-h-[calc(100vh-64px)] focus:outline-none">{children}</main>
       </div>
     </div>
   )

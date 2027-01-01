@@ -190,9 +190,9 @@ export function AppShell({ children }: AppShellProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="relative hidden sm:block">
+            <div className="relative">
               {searchOpen ? (
-                <div className="flex h-9 w-64 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3">
+                <div className="flex h-9 w-[min(16rem,calc(100vw-2rem))] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 sm:w-64">
                   <Search size={15} className="text-slate-400" />
                   <input
                     autoFocus
@@ -219,15 +219,15 @@ export function AppShell({ children }: AppShellProps) {
                 <button
                   type="button"
                   onClick={() => setSearchOpen(true)}
-                  className="flex h-9 w-48 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-left text-sm text-slate-400 transition hover:border-blue-200 hover:bg-blue-50/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"
+                  className="flex h-9 w-9 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-500 transition hover:border-blue-200 hover:bg-blue-50/40 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 sm:w-48 sm:justify-start sm:px-3 sm:text-slate-400"
                 >
                   <Search size={15} />
-                  <span>Search workspace</span>
-                  <span className="ml-auto rounded border border-slate-200 px-1.5 py-0.5 text-[10px]">Ctrl K</span>
+                  <span className="sr-only sm:not-sr-only">Search workspace</span>
+                  <span className="ml-auto hidden rounded border border-slate-200 px-1.5 py-0.5 text-[10px] sm:inline">Ctrl K</span>
                 </button>
               )}
               {searchOpen && searchQuery.trim() && (
-                <div className="absolute right-0 top-11 z-50 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl" role="group" aria-label="Workspace search results">
+                <div className="absolute right-0 top-11 z-50 w-[min(16rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl sm:w-64" role="group" aria-label="Workspace search results">
                   {searchResults.length ? searchResults.map((item) => {
                     const Icon = item.icon
                     return (

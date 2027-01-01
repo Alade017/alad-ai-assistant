@@ -132,3 +132,30 @@ testMutationReadFailures('Calendar', calendarKey, event, {
   update: () => mockCalendarService.updateEvent({ ...event, title: 'Changed event' }),
   remove: () => mockCalendarService.deleteEvent(event.id),
 })
+
+
+function testCorruptRead(label: string, key: string, read: () => Promise<MutationResult>) {
+  it(`${label} reports corrupt storage separately from unavailable storage`, async () => {
+    const originalRaw = JSON.stringify({
+      schemaVersion: 1,
+      updatedAt: new Date().toISOString(),
+      value: [{ id: 'incomplete-record' }],
+    })
+    localStorage.setItem(key, originalRaw)
+
+    const result = await read()
+    const backupKey = Object.keys(localStorage).find((candidate) =>
+      candidate.startsWith(`${key}.corrupt.`) && localStorage.getItem(candidate) === originalRaw,
+    )
+
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.error?.code).toBe('CORRUPT_STORAGE')
+    expect(localStorage.getItem(key)).toBe(originalRaw)
+    expect(backupKey).toBeTruthy()
+  })
+}
+
+testCorruptRead('Tasks', taskKey, () => mockTaskService.getTasks())
+testCorruptRead('Notes', noteKey, () => mockNotesService.getNotes())
+testCorruptRead('Reminders', reminderKey, () => mockReminderService.getReminders())
+testCorruptRead('Calendar', calendarKey, () => mockCalendarService.getEvents())

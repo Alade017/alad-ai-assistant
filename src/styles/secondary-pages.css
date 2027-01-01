@@ -1,9 +1,11 @@
 /* Secondary ALAD workspace pages — visual refinement only. */
 .alad-secondary-page{--page-ink:#1b2945;--page-muted:#74829a;color:var(--page-ink)}
-.alad-secondary-page>header{margin-bottom:28px;align-items:center}
-.alad-secondary-page>header>div:first-child>p:first-child{font-size:10px;letter-spacing:.16em;color:#5574ce}
-.alad-secondary-page>header h2{font-size:clamp(25px,2.5vw,31px);letter-spacing:-.045em;color:#182641}
-.alad-secondary-page>header>div:first-child>p:last-child{max-width:620px;color:#7a879c;font-size:13px;line-height:1.7}
+.alad-secondary-page .alad-page-header{margin-bottom:28px;align-items:center}
+.alad-page-header-copy{max-width:100%;min-width:0}
+.alad-page-header-eyebrow{font-size:10px;letter-spacing:.16em;color:#5574ce}
+.alad-page-header-title{font-size:clamp(25px,2.5vw,31px);letter-spacing:-.045em;color:#182641}
+.alad-page-header-description{max-width:620px;color:#7a879c;font-size:13px;line-height:1.7}
+.alad-page-header-actions{max-width:100%}
 .alad-page-search{height:48px;border-color:#e4eaf3;border-radius:14px;box-shadow:0 3px 12px rgba(30,49,83,.025)}
 .alad-page-search:focus-within{border-color:#b9caf7;box-shadow:0 0 0 4px rgba(65,111,220,.08)}
 .alad-page-search input{font-size:13px}
@@ -45,7 +47,7 @@
 .alad-developer-mode>span:last-child{line-height:1.6}
 .alad-developer-preview{min-height:190px;border-color:#e5eaf2;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,rgba(237,241,255,.7),transparent 24rem),#fff}
 @media(max-width:1023px){.alad-memory-filters{position:static!important}.alad-memory-layout{gap:16px}}
-@media(max-width:640px){.alad-secondary-page{padding:20px 14px 32px!important}.alad-secondary-page>header{align-items:flex-start;margin-bottom:22px}.alad-secondary-page>header>div:last-child{width:100%}.alad-secondary-page>header>div:last-child>button{width:100%;justify-content:center}.alad-conversation-row{align-items:flex-start;flex-wrap:wrap;padding:14px}.alad-conversation-row>button:nth-child(2){min-width:calc(100% - 58px)}.alad-conversation-row>button[aria-label^="Rename"]{margin-left:54px}.alad-memory-item{padding:16px}.alad-settings-card{padding:18px!important}.alad-developer-mode{min-height:126px}}
+@media(max-width:640px){.alad-secondary-page{padding:20px 14px 32px!important}.alad-secondary-page .alad-page-header{align-items:flex-start;margin-bottom:22px}.alad-page-header-actions{width:100%}.alad-page-header-actions>button{width:100%;justify-content:center}.alad-conversation-row{align-items:flex-start;flex-wrap:wrap;padding:14px}.alad-conversation-row>button:nth-child(2){min-width:calc(100% - 58px)}.alad-conversation-row>button[aria-label^="Rename"]{margin-left:54px}.alad-memory-item{padding:16px}.alad-settings-card{padding:18px!important}.alad-developer-mode{min-height:126px}}
 @media(prefers-reduced-motion:reduce){.alad-conversation-row,.alad-settings-card{transition:none!important}}
 
 /* Productivity pages — preserve all existing interactions and service behavior. */
@@ -87,3 +89,19 @@
 .alad-notes-empty>span{box-shadow:0 8px 22px rgba(65,91,170,.07)}
 .alad-notes-empty h2{letter-spacing:-.025em}
 .alad-notes-empty p{max-width:340px}
+
+/* Shared page-heading layout: consistent alignment without coupling styles to DOM order. */
+.alad-page-header-copy{flex:1 1 18rem}
+.alad-page-header-actions{flex:0 1 auto}
+.alad-calendar-period{flex:1 1 18rem}
+.alad-calendar-controls{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:767px){
+  .alad-calendar-period{width:100%;flex-basis:100%}
+  .alad-calendar-controls{width:100%;justify-content:space-between}
+  .alad-calendar-header h2{min-width:0}
+}
+@media(max-width:420px){
+  .alad-calendar-controls{align-items:stretch}
+  .alad-calendar-controls>[role=group]{flex:1;justify-content:center}
+  .alad-calendar-controls>button{justify-content:center}
+}

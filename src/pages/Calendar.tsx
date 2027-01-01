@@ -123,8 +123,8 @@ export function Calendar() {
 
   return (
     <div className="alad-secondary-page alad-calendar-page mx-auto max-w-6xl space-y-5 p-4 sm:p-6 lg:p-8">
-      <header className="alad-calendar-header flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <header aria-label="Calendar navigation" className="alad-calendar-header flex flex-wrap items-end justify-between gap-4">
+        <div className="alad-calendar-period min-w-0">
           <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">Your schedule</p>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => movePeriod(-1)} aria-label={`Previous ${view.toLowerCase()}`} className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"><ChevronLeft size={16} /></button>
@@ -133,7 +133,7 @@ export function Calendar() {
             <button type="button" onClick={() => setAnchorDate(new Date())} className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">Today</button>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="alad-calendar-controls flex items-center gap-2">
           <div role="group" aria-label="Calendar view" className="flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
             {(['Month', 'Week', 'Day'] as const).map((item) => <button key={item} type="button" aria-pressed={view === item} onClick={() => setView(item)} className={`h-8 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 ${view === item ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}`}>{item}</button>)}
           </div>

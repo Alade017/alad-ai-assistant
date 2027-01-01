@@ -1,12 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Archive,
   ChevronDown,
   Copy,
-  Mic,
-  MoreHorizontal,
-  Paperclip,
   Plus,
   RefreshCw,
   Search,
@@ -68,9 +64,7 @@ export function AssistantContent({ content }: { content: unknown }) {
 export function Assistant() {
   const [managerState, setManagerState] = useState<ConversationManagerState>(conversationManager.getSnapshot())
   const [draft, setDraft] = useState('')
-  const [model, setModel] = useState('ALAD Intelligence')
   const [search, setSearch] = useState('')
-  const [voiceListening, setVoiceListening] = useState(false)
   const [renameId, setRenameId] = useState<string | null>(null)
   const [renameValue, setRenameValue] = useState('')
   const [renameError, setRenameError] = useState<string | null>(null)
@@ -187,8 +181,8 @@ export function Assistant() {
                 onClick={() => conversationManager.open(conversation.id)}
                 className="min-w-0 flex-1 px-3 py-2.5 text-left"
               >
-                <span className="block truncate text-xs font-semibold text-slate-700">{conversation.title}</span>
-                <span className="mt-0.5 block text-[10px] text-slate-400">
+                <span className="block truncate text-sm font-semibold text-slate-700">{conversation.title}</span>
+                <span className="mt-1 block text-xs text-slate-400">
                   {conversation.messages.length === 0 ? 'Empty conversation' : `${conversation.messages.length} messages`}
                 </span>
               </button>
@@ -217,17 +211,11 @@ export function Assistant() {
 
       <section className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-4 sm:px-6">
-          <button
-            type="button"
-            onClick={() => setModel(model === 'ALAD Intelligence' ? 'ALAD Fast' : 'ALAD Intelligence')}
-            className="flex items-center gap-2 text-sm font-semibold text-slate-800"
-          >
-            {model}<ChevronDown size={14} className="text-slate-400" />
-          </button>
-          <div className="flex items-center gap-1">
-            <button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-50" aria-label="Archive conversation"><Archive size={16} /></button>
-            <button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-50" aria-label="Conversation menu"><MoreHorizontal size={17} /></button>
+          <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+            <Sparkles size={16} className="text-blue-600" /> ALAD Intelligence
+            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Demo</span>
           </div>
+          <span className="text-xs text-slate-400">Local demonstration</span>
         </header>
 
         {!active ? (
@@ -241,7 +229,7 @@ export function Assistant() {
               <p className="mt-2 text-sm text-slate-500">Turn ideas into clear plans, decisions, and next steps.</p>
               <div className="mt-7 grid gap-2 text-left sm:grid-cols-2">
                 {['Create a focused weekly plan', 'Review my project priorities', 'Draft a clear project brief', 'Explain a piece of code', 'Simulate AI error'].map((prompt) => (
-                  <button key={prompt} type="button" onClick={() => setDraft(prompt)} className="rounded-xl border border-slate-200 bg-white p-3 text-xs font-medium text-slate-600 transition hover:border-blue-200 hover:bg-blue-50/50">{prompt}</button>
+                  <button key={prompt} type="button" onClick={() => setDraft(prompt)} className="rounded-xl border border-slate-200 bg-white p-3.5 text-sm font-medium text-slate-600 transition hover:border-blue-200 hover:bg-blue-50/50">{prompt}</button>
                 ))}
               </div>
             </motion.div>
@@ -291,7 +279,7 @@ export function Assistant() {
         )}
 
         <div className="shrink-0 px-4 pb-4 sm:px-6">
-          <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_8px_30px_rgba(15,23,42,0.07)] focus-within:border-blue-300">
+          <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_8px_30px_rgba(15,23,42,0.07)] focus-within:border-blue-300">
             <textarea
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
@@ -303,15 +291,11 @@ export function Assistant() {
               }}
               rows={2}
               placeholder="Message ALAD…"
-              className="max-h-32 w-full resize-none border-0 bg-transparent px-3 py-2 text-sm outline-none placeholder:text-slate-400"
+              className="max-h-40 w-full resize-none border-0 bg-transparent px-3 py-3 text-base leading-6 outline-none placeholder:text-slate-400"
               disabled={isGenerating}
             />
             <div className="flex items-center justify-between px-1">
-              <div className="flex items-center gap-1">
-                <button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Attach file"><Paperclip size={16} /></button>
-                <button type="button" onClick={() => setVoiceListening((current) => !current)} className={`grid h-8 w-8 place-items-center rounded-lg ${voiceListening ? 'bg-red-50 text-red-500' : 'text-slate-400 hover:bg-slate-100'}`} aria-label="Toggle voice input"><Mic size={16} /></button>
-                {voiceListening && <span className="text-[10px] font-medium text-red-500">Listening…</span>}
-              </div>
+              <p className="px-2 text-xs text-slate-400">Text chat · Attachments and voice are not enabled in this demo</p>
               {isGenerating ? (
                 <button type="button" onClick={() => active && void conversationManager.cancel(active.id)} className="flex h-8 items-center gap-2 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white" aria-label="Stop response"><Square size={12} fill="currentColor" /> Stop</button>
               ) : (
@@ -319,7 +303,7 @@ export function Assistant() {
               )}
             </div>
           </div>
-          <p className="mt-2 text-center text-[10px] text-slate-400">Mock AI demonstration · responses are generated locally</p>
+          <p className="mt-2 text-center text-xs text-slate-400">Mock AI demonstration · responses are generated locally</p>
         </div>
       </section>
 

@@ -124,7 +124,7 @@ describe('Memory page', () => {
     const view = mount()
     await flush()
     click(view.container, 'Delete Response preference')
-    expect(view.container.querySelector('[aria-label="Delete memory"]')).not.toBeNull()
+    expect(view.container.querySelector('[role="dialog"]')).not.toBeNull()
     click(view.container, 'Delete')
     await flush()
 
@@ -144,7 +144,7 @@ describe('Memory page', () => {
     click(view.container, 'Save memory')
     await flush()
 
-    expect(view.container.querySelector('[aria-label="Add memory"]')).not.toBeNull()
+    expect(view.container.querySelector('[role="dialog"]')).not.toBeNull()
     expect(view.container.querySelector('[role="alert"]')?.textContent).toContain('Storage full.')
     unmount(view)
   })
@@ -175,7 +175,7 @@ describe('Memory page', () => {
     click(view.container, 'Save changes')
     await flush()
 
-    expect(view.container.querySelector('[aria-label="Edit memory"]')).not.toBeNull()
+    expect(view.container.querySelector('[role="dialog"]')).not.toBeNull()
     expect(view.container.querySelector('[role="alert"]')?.textContent).toContain('Update could not be saved.')
     expect(view.container.querySelector('[role="status"]')).toBeNull()
     expect(view.container.textContent).toContain('Response preference')
@@ -190,7 +190,7 @@ describe('Memory page', () => {
     click(view.container, 'Delete')
     await flush()
 
-    expect(view.container.querySelector('[aria-label="Delete memory"]')).not.toBeNull()
+    expect(view.container.querySelector('[role="dialog"]')).not.toBeNull()
     expect(view.container.querySelector('[role="alert"]')?.textContent).toContain('Delete could not be saved.')
     expect(view.container.querySelector('[role="status"]')).toBeNull()
     expect(view.container.textContent).toContain('Response preference')

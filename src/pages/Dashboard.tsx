@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -27,6 +27,9 @@ export function Dashboard() {
   const [tasks, setTasks] = useState(dashboardTasks)
   const profile = getProfile()
   const greeting = getGreeting()
+  const today = useMemo(() => new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()), [])
+  const completedTasks = tasks.filter((task) => task.completed).length
+  const completionPercent = tasks.length ? Math.round((completedTasks / tasks.length) * 100) : 0
 
   const toggleTask = (id: string) => {
     setTasks((current) => current.map((task) => task.id === id ? { ...task, completed: !task.completed } : task))
@@ -37,7 +40,7 @@ export function Dashboard() {
       <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-slate-500">Tuesday, December 29</p>
+            <p className="text-sm font-medium text-slate-500">{today}</p>
             <h2 className="mt-1 text-[26px] font-bold tracking-tight text-slate-950 sm:text-[30px]">{greeting}{profile.name !== 'Guest' ? `, ${profile.name.split(' ')[0]}` : ''}</h2>
           </div>
           <button type="button" onClick={() => navigate('/tasks')} className="hidden h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 sm:flex">
@@ -67,7 +70,7 @@ export function Dashboard() {
           <div className="space-y-5">
             <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
               <div className="mb-4 flex items-center justify-between">
-                <div><h3 className="font-bold text-slate-950">Today’s tasks</h3><p className="mt-0.5 text-xs text-slate-400">3 items planned</p></div>
+                <div><h3 className="font-bold text-slate-950">Today’s tasks</h3><p className="mt-0.5 text-xs text-slate-400">{tasks.length} items · {completedTasks} completed</p></div>
                 <button type="button" onClick={() => navigate('/tasks')} className="text-xs font-semibold text-blue-600 hover:text-blue-700">View all</button>
               </div>
               <div className="space-y-1">
@@ -109,13 +112,10 @@ export function Dashboard() {
               </div>
 
               <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-                <div className="flex items-center justify-between"><h3 className="font-bold text-slate-950">Productivity</h3><CheckCircle2 size={17} className="text-blue-600" /></div>
-                <div className="mt-5 grid grid-cols-3 gap-2">
-                  {[['12','Tasks'],['5','Day streak'],['84%','Focus']].map(([value,label]) => (
-                    <div key={label} className="rounded-xl bg-slate-50 px-2 py-3 text-center"><p className="text-lg font-bold text-slate-950">{value}</p><p className="mt-0.5 text-[10px] text-slate-400">{label}</p></div>
-                  ))}
-                </div>
-                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full w-[84%] rounded-full bg-blue-600" /></div>
+                <div className="flex items-center justify-between"><div><h3 className="font-bold text-slate-950">Today’s progress</h3><p className="mt-0.5 text-xs text-slate-400">Based on your planned tasks</p></div><CheckCircle2 size={17} className="text-blue-600" /></div>
+                <div className="mt-5 flex items-end justify-between"><p className="text-3xl font-bold tracking-tight text-slate-950">{completionPercent}%</p><p className="pb-1 text-xs text-slate-500">{completedTasks} of {tasks.length} complete</p></div>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Today's task completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completionPercent}><div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-violet-500 transition-[width] duration-300" style={{ width: `${completionPercent}%` }} /></div>
+                <p className="mt-3 text-xs text-slate-500">{tasks.length - completedTasks === 0 ? 'You have completed every planned task.' : `${tasks.length - completedTasks} task${tasks.length - completedTasks === 1 ? '' : 's'} left on your list.`}</p>
               </div>
             </section>
           </div>

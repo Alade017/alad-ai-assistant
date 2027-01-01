@@ -71,11 +71,11 @@ export function Dashboard() {
             <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
               <div className="mb-4 flex items-center justify-between">
                 <div><h3 className="font-bold text-slate-950">Today’s tasks</h3><p className="mt-0.5 text-xs text-slate-400">{tasks.length} items · {completedTasks} completed</p></div>
-                <button type="button" onClick={() => navigate('/tasks')} className="text-xs font-semibold text-blue-600 hover:text-blue-700">View all</button>
+                <button type="button" onClick={() => navigate('/tasks')} className="rounded-md text-xs font-semibold text-blue-600 transition hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">View all</button>
               </div>
               <div className="space-y-1">
                 {tasks.map((task) => (
-                  <div key={task.id} className="group flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-slate-50">
+                  <div key={task.id} className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-slate-50 focus-within:bg-slate-50">
                     <button type="button" onClick={() => toggleTask(task.id)} aria-label={`${task.completed ? 'Mark incomplete' : 'Mark complete'}: ${task.title}`} className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border ${task.completed ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 bg-white text-transparent'}`}>
                       <Check size={13} strokeWidth={3} />
                     </button>
@@ -122,7 +122,7 @@ export function Dashboard() {
 
           <div className="space-y-5">
             <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-              <div className="mb-4 flex items-center justify-between"><h3 className="font-bold text-slate-950">Recent conversations</h3><button type="button" onClick={() => navigate('/conversations')} className="text-xs font-semibold text-blue-600">View all</button></div>
+              <div className="mb-4 flex items-center justify-between"><h3 className="font-bold text-slate-950">Recent conversations</h3><button type="button" onClick={() => navigate('/conversations')} className="rounded-md text-xs font-semibold text-blue-600 transition hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">View all</button></div>
               <div className="space-y-1">
                 {dashboardConversations.map((conversation) => (
                   <button key={conversation.id} type="button" onClick={() => navigate('/assistant')} className="flex w-full items-start gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-slate-50 focus-visible:outline-offset-2">
@@ -141,7 +141,7 @@ export function Dashboard() {
                   ['New task', Plus, '/tasks'], ['New note', FileText, '/notes'], ['Schedule', CalendarDays, '/calendar'], ['Ask assistant', Sparkles, '/assistant'],
                 ].map(([label, Icon, path]) => {
                   const ActionIcon = Icon as typeof Plus
-                  return <button key={label as string} type="button" onClick={() => navigate(path as string)} className="flex h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-offset-2"><ActionIcon size={17} />{label as string}</button>
+                  return <button key={label as string} type="button" onClick={() => navigate(path as string)} className="flex h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"><ActionIcon size={17} />{label as string}</button>
                 })}
               </div>
             </section>

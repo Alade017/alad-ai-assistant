@@ -192,7 +192,7 @@ export function AppShell({ children }: AppShellProps) {
           <div className="flex items-center gap-2">
             <div className="relative">
               {searchOpen ? (
-                <div className="flex h-9 w-[min(16rem,calc(100vw-2rem))] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 sm:w-64">
+                <div className="flex h-9 w-[min(16rem,calc(100vw-10rem))] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 sm:w-64">
                   <Search size={15} className="text-slate-400" />
                   <input
                     autoFocus
@@ -227,7 +227,7 @@ export function AppShell({ children }: AppShellProps) {
                 </button>
               )}
               {searchOpen && searchQuery.trim() && (
-                <div className="absolute right-0 top-11 z-50 w-[min(16rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl sm:w-64" role="group" aria-label="Workspace search results">
+                <div className="absolute right-0 top-11 z-50 w-[min(16rem,calc(100vw-10rem))] overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl sm:w-64" role="group" aria-label="Workspace search results">
                   {searchResults.length ? searchResults.map((item) => {
                     const Icon = item.icon
                     return (

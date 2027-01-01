@@ -240,11 +240,11 @@ describe('mock Memory service', () => {
   it('does not overwrite an existing corrupt backup when a generated key collides', async () => {
     const invalid = { ...baseMemory, category: 'Unsupported category' }
     const originalRaw = JSON.stringify({ schemaVersion: 2, updatedAt: new Date().toISOString(), value: [invalid] })
-    const collisionKey = `${memoryKey}.corrupt.123.fixed-id`
+    const collisionKey = `${memoryKey}.corrupt.123.00000000-0000-4000-8000-000000000001`
     localStorage.setItem(memoryKey, originalRaw)
     localStorage.setItem(collisionKey, 'previous recovery payload')
     const dateSpy = vi.spyOn(Date, 'now').mockReturnValue(123)
-    const uuidSpy = vi.spyOn(crypto, 'randomUUID').mockReturnValue('fixed-id')
+    const uuidSpy = vi.spyOn(crypto, 'randomUUID').mockReturnValue('00000000-0000-4000-8000-000000000001')
 
     const result = await mockMemoryService.getMemories()
 

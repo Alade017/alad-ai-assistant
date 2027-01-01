@@ -36,3 +36,35 @@
   .alad-landing .lp-nav-cta, .alad-landing .lp-primary, .alad-landing .lp-final-primary, .alad-landing .lp-window { transition: none; }
   .alad-landing .lp-nav-cta:hover, .alad-landing .lp-primary:hover, .alad-landing .lp-final-primary:hover, .alad-landing .lp-window:hover { transform: none; }
 }
+
+
+/* Readability pass: keep the product mockup compact, but make page copy comfortable to read. */
+.alad-landing .lp-announcement { font-size: 12px; }
+.alad-landing .lp-header nav a { font-size: 14px; }
+.alad-landing .lp-signin { font-size: 14px; }
+.alad-landing .lp-nav-cta { font-size: 14px; padding: 13px 19px; }
+.alad-landing .lp-eyebrow { font-size: 11px; }
+.alad-landing .lp-hero-copy > p { font-size: 16px; line-height: 1.8; }
+.alad-landing .lp-primary, .alad-landing .lp-secondary { font-size: 14px; }
+.alad-landing .lp-privacy { font-size: 12px; }
+.alad-landing .lp-benefits b { font-size: 13px; }
+.alad-landing .lp-benefits small { font-size: 11px; }
+.alad-landing .lp-section-intro p { font-size: 15px; }
+.alad-landing .lp-cap-copy p { font-size: 14px; }
+.alad-landing .lp-cap-copy li { font-size: 13px; }
+.alad-landing .lp-steps h3 { font-size: 19px; }
+.alad-landing .lp-steps p { font-size: 13px; }
+.alad-landing .lp-final p { font-size: 13px; }
+.alad-landing .lp-final-primary, .alad-landing .lp-final-actions > a:last-child { font-size: 13px; }
+.alad-landing .lp-footer-main > div:first-child p { font-size: 12px; }
+.alad-landing .lp-footer-main b { font-size: 10px; }
+.alad-landing .lp-footer-main a { font-size: 12px; }
+.alad-landing .lp-footer-bottom { font-size: 11px; }
+@media (max-width: 640px) {
+  .alad-landing .lp-announcement { font-size: 10px; }
+  .alad-landing .lp-header nav a { font-size: 15px; }
+  .alad-landing .lp-benefits b { font-size: 11px; }
+  .alad-landing .lp-benefits small { font-size: 10px; }
+  .alad-landing .lp-hero-copy > p { font-size: 15px; }
+  .alad-landing .lp-cap-copy p { font-size: 14px; }
+}

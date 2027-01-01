@@ -122,7 +122,7 @@ export function AppShell({ children }: AppShellProps) {
                   to={item.path}
                   end={item.path === '/dashboard'}
                   className={({ isActive }) =>
-                    `relative flex h-10 items-center rounded-xl text-sm font-medium transition-colors focus-visible:outline-offset-2 ${
+                    `relative flex h-10 items-center rounded-xl text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 ${
                       sidebarCollapsed ? 'justify-center' : 'gap-3 px-3'
                     } ${isActive ? 'bg-blue-50 text-blue-700 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-blue-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`
                   }

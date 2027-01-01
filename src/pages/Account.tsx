@@ -65,7 +65,7 @@ export function Account() {
   }
 
   const name = profile?.displayName?.trim() || 'Guest'
-  const initials = name === 'Guest' ? 'G' : name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
+  const initials = name === 'Guest' ? 'G' : name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
   return (
     <div className="alad-secondary-page alad-account-page mx-auto space-y-7 p-4 sm:p-6 lg:p-8">

@@ -43,7 +43,7 @@ export function AppShell({ children }: AppShellProps) {
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const searchResults = navigationItems.filter((item) => (item.label + ' ' + item.group).toLowerCase().includes(searchQuery.trim().toLowerCase()))
-  const profile = getProfile()
+  const [profile, setProfile] = useState(getProfile)
   const initials = profile.name === 'Guest' ? 'G' : profile.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
   useEffect(() => setMobileMenuOpen(false), [location.pathname, setMobileMenuOpen])

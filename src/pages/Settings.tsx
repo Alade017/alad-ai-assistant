@@ -9,74 +9,96 @@ export function Settings() {
   const [profileName, setProfileName] = useState(getProfile().name === 'Guest' ? '' : getProfile().name)
 
   return (
-    <div className="mx-auto max-w-3xl p-4 sm:p-6 lg:p-8">
-      <h2 className="mb-6 text-xl font-bold text-slate-950">Settings</h2>
-      <div className="space-y-4">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-slate-800">General</h3>
-          <div className="mt-4 flex items-center justify-between">
+    <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <header className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">Workspace preferences</p>
+        <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Settings</h2>
+        <p className="max-w-2xl text-sm leading-6 text-slate-500">Manage the appearance and preferences of your ALAD workspace.</p>
+      </header>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
+          <div className="border-b border-slate-100 pb-4">
+            <h3 className="text-sm font-bold text-slate-900">General</h3>
+            <p className="mt-1 text-xs leading-5 text-slate-500">Choose how your workspace looks.</p>
+          </div>
+          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-medium text-slate-700">Appearance</p>
-              <p className="mt-0.5 text-xs text-slate-400">Choose the application theme.</p>
+              <p className="text-sm font-semibold text-slate-700">Appearance</p>
+              <p className="mt-1 text-xs text-slate-400">Choose the application theme.</p>
             </div>
             <select
               value={theme}
               onChange={(event) => setTheme(event.target.value)}
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm outline-none transition hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-100 sm:w-36"
             >
               <option>Light</option>
               <option>System</option>
             </select>
           </div>
         </section>
-        <section className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-slate-800">Interface</h3>
-          <div className="mt-4 flex items-center justify-between">
+
+        <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
+          <div className="border-b border-slate-100 pb-4">
+            <h3 className="text-sm font-bold text-slate-900">Interface</h3>
+            <p className="mt-1 text-xs leading-5 text-slate-500">Adjust the density of workspace layouts.</p>
+          </div>
+          <div className="flex items-center justify-between gap-4 pt-4">
             <div>
-              <p className="text-sm font-medium text-slate-700">Compact layout</p>
-              <p className="mt-0.5 text-xs text-slate-400">Reduce spacing in task and list views.</p>
+              <p className="text-sm font-semibold text-slate-700">Compact layout</p>
+              <p className="mt-1 text-xs leading-5 text-slate-400">Reduce spacing in task and list views.</p>
             </div>
             <button
               type="button"
               onClick={() => setCompact((value) => !value)}
-              className={`h-6 w-11 rounded-full p-0.5 transition ${compact ? 'bg-blue-600' : 'bg-slate-200'}`}
+              className={`relative h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 focus-visible:ring-offset-2 ${compact ? 'bg-blue-600' : 'bg-slate-200'}`}
               aria-label="Toggle compact layout"
+              aria-pressed={compact}
             >
               <span
-                className={`block h-5 w-5 rounded-full bg-white shadow-sm transition ${compact ? 'translate-x-5' : ''}`}
+                className={`block h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${compact ? 'translate-x-5' : 'translate-x-0'}`}
               />
             </button>
           </div>
         </section>
-        <section className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-slate-800">Notifications</h3>
-          <div className="mt-4 flex items-center justify-between">
+
+        <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
+          <div className="border-b border-slate-100 pb-4">
+            <h3 className="text-sm font-bold text-slate-900">Notifications</h3>
+            <p className="mt-1 text-xs leading-5 text-slate-500">Control reminder notification preferences.</p>
+          </div>
+          <div className="flex items-center justify-between gap-4 pt-4">
             <div>
-              <p className="text-sm font-medium text-slate-700">Simulated reminders</p>
-              <p className="mt-0.5 text-xs text-slate-400">Show local reminder notifications only.</p>
+              <p className="text-sm font-semibold text-slate-700">Simulated reminders</p>
+              <p className="mt-1 text-xs leading-5 text-slate-400">Show local reminder notifications only.</p>
             </div>
             <button
               type="button"
               onClick={() => setNotifications((value) => !value)}
-              className={`h-6 w-11 rounded-full p-0.5 transition ${notifications ? 'bg-blue-600' : 'bg-slate-200'}`}
+              className={`relative h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 focus-visible:ring-offset-2 ${notifications ? 'bg-blue-600' : 'bg-slate-200'}`}
               aria-label="Toggle notifications"
+              aria-pressed={notifications}
             >
               <span
-                className={`block h-5 w-5 rounded-full bg-white shadow-sm transition ${notifications ? 'translate-x-5' : ''}`}
+                className={`block h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${notifications ? 'translate-x-5' : 'translate-x-0'}`}
               />
             </button>
           </div>
         </section>
-        <section className="mb-4 rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-slate-800">Profile</h3>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
-            <label className="flex-1 text-xs font-semibold text-slate-600">
+
+        <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
+          <div className="border-b border-slate-100 pb-4">
+            <h3 className="text-sm font-bold text-slate-900">Profile</h3>
+            <p className="mt-1 text-xs leading-5 text-slate-500">Update the name shown in your workspace.</p>
+          </div>
+          <div className="flex flex-col gap-3 pt-4">
+            <label className="text-xs font-semibold text-slate-600">
               Display name
               <input
                 value={profileName}
                 onChange={(event) => setProfileName(event.target.value)}
                 placeholder="Enter your name"
-                className="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-300"
+                className="mt-2 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
               />
             </label>
             <button
@@ -90,15 +112,16 @@ export function Settings() {
                   locale: navigator.language || 'en',
                 })
               }}
-              className="h-10 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white"
+              className="h-10 w-full rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 sm:w-auto sm:self-end"
             >
               Save profile
             </button>
           </div>
         </section>
-        <section className="rounded-2xl border border-slate-200 bg-white p-5">
+
+        <section className="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:col-span-2 sm:p-6">
           <h3 className="text-sm font-bold text-slate-800">Privacy</h3>
-          <p className="mt-2 text-xs leading-5 text-slate-500">
+          <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-500">
             Do not enter sensitive information into local demo storage. Frontend settings and content remain in this browser until cleared.
           </p>
         </section>

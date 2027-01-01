@@ -4,12 +4,14 @@ import {
   ChevronDown,
   Copy,
   Plus,
+  Menu,
   RefreshCw,
   Search,
   Send,
   Sparkles,
   Square,
   Trash2,
+  X,
 } from 'lucide-react'
 import { conversationManager, type ConversationManagerState } from '../services/conversationManager'
 import { isChatMessage } from '../types/conversation'
@@ -65,6 +67,7 @@ export function Assistant() {
   const [managerState, setManagerState] = useState<ConversationManagerState>(conversationManager.getSnapshot())
   const [draft, setDraft] = useState('')
   const [search, setSearch] = useState('')
+  const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false)
   const [renameId, setRenameId] = useState<string | null>(null)
   const [renameValue, setRenameValue] = useState('')
   const [renameError, setRenameError] = useState<string | null>(null)
@@ -95,6 +98,12 @@ export function Assistant() {
   const filteredConversations = managerState.conversations.filter((conversation) =>
     conversation.title.toLowerCase().includes(search.toLowerCase()),
   )
+
+  const startNewConversation = async () => {
+    await conversationManager.create()
+    setMobileHistoryOpen(false)
+    setSearch('')
+  }
 
   const sendMessage = async () => {
     if (!active || !draft.trim() || isGenerating) return
@@ -149,12 +158,18 @@ export function Assistant() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-64px)] overflow-hidden bg-white">
-      <aside className="hidden w-[244px] shrink-0 border-r border-slate-200 bg-slate-50/60 md:flex md:flex-col">
+    <div className="relative flex h-[calc(100vh-64px)] overflow-hidden bg-white">
+      {mobileHistoryOpen && (
+        <button type="button" aria-label="Close conversation history" onClick={() => setMobileHistoryOpen(false)} className="fixed inset-0 z-40 bg-slate-950/30 md:hidden" />
+      )}
+      <aside
+        aria-label="Conversation history"
+        className={`${mobileHistoryOpen ? 'fixed inset-y-0 left-0 z-50 flex w-[min(86vw,320px)] shadow-2xl' : 'hidden'} shrink-0 flex-col border-r border-slate-200 bg-slate-50/95 md:relative md:inset-auto md:z-auto md:flex md:w-[244px] md:shadow-none`}
+      >
         <div className="p-3">
           <button
             type="button"
-            onClick={() => void conversationManager.create()}
+            onClick={() => void startNewConversation()}
             className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 hover:ring-blue-200"
           >
             <Plus size={16} /> New chat
@@ -171,14 +186,16 @@ export function Assistant() {
         </div>
 
         <div className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
-          {filteredConversations.map((conversation) => (
+          {filteredConversations.length === 0 ? (
+            <p className="px-3 py-5 text-center text-xs leading-5 text-slate-400">{search.trim() ? 'No conversations match your search.' : 'No conversations yet. Start a new chat.'}</p>
+          ) : filteredConversations.map((conversation) => (
             <div
               key={conversation.id}
               className={`group flex items-center rounded-xl ${managerState.activeId === conversation.id ? 'bg-white shadow-sm ring-1 ring-slate-200' : 'hover:bg-white/70'}`}
             >
               <button
                 type="button"
-                onClick={() => conversationManager.open(conversation.id)}
+                onClick={() => { conversationManager.open(conversation.id); setMobileHistoryOpen(false) }}
                 className="min-w-0 flex-1 px-3 py-2.5 text-left"
               >
                 <span className="block truncate text-sm font-semibold text-slate-700">{conversation.title}</span>
@@ -211,11 +228,12 @@ export function Assistant() {
 
       <section className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-4 sm:px-6">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+          <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-800">
+            <button type="button" onClick={() => setMobileHistoryOpen(true)} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 md:hidden" aria-label="Open conversation history"><Menu size={17} /></button>
             <Sparkles size={16} className="text-blue-600" /> ALAD Intelligence
             <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Demo</span>
           </div>
-          <span className="text-xs text-slate-400">Local demonstration</span>
+          <span className="hidden text-xs text-slate-400 sm:inline">Local demonstration</span>
         </header>
 
         {!active ? (

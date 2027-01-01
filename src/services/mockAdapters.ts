@@ -332,11 +332,56 @@ export const mockMessageService: MessageService = {
   },
 }
 
+const isCalendarEventArray = (value: unknown): value is CalendarEvent[] => Array.isArray(value) && value.every((item) => {
+  if (typeof item !== 'object' || item === null) return false
+  const event = item as CalendarEvent
+  return typeof event.id === 'string' && event.id.trim().length > 0
+    && typeof event.title === 'string' && event.title.trim().length > 0
+    && typeof event.date === 'string'
+    && typeof event.time === 'string'
+    && typeof event.duration === 'string'
+    && (event.color === 'blue' || event.color === 'violet' || event.color === 'amber' || event.color === 'emerald')
+})
+
+function readCalendarData() {
+  const result = calendarRepository.readDetailed({
+    fallback: [],
+    expectedVersion: STORAGE_VERSION,
+    validate: isCalendarEventArray,
+  })
+  if (result.status === 'unavailable') {
+    return failure<CalendarEvent[]>('STORAGE_UNAVAILABLE', 'Browser storage is unavailable.', true)
+  }
+  if (result.status === 'corrupt') {
+    return failure<CalendarEvent[]>('CORRUPT_STORAGE', 'Calendar data could not be read safely. The original data was preserved for recovery.', false)
+  }
+  return success(result.value)
+}
+
 export const mockCalendarService: CalendarService = {
-  async getEvents() { return success(calendarRepository.read({ fallback: [], expectedVersion: STORAGE_VERSION })) },
-  async createEvent(event) { const events = calendarRepository.read({ fallback: [], expectedVersion: STORAGE_VERSION }); const created: CalendarEvent = { ...event, id: crypto.randomUUID() }; return calendarRepository.write([created, ...events], STORAGE_VERSION) ? success(created) : storageWriteFailure<CalendarEvent>() },
-  async updateEvent(event) { const events = calendarRepository.read({ fallback: [], expectedVersion: STORAGE_VERSION }); return calendarRepository.write(events.map((item) => item.id === event.id ? event : item), STORAGE_VERSION) ? success(event) : storageWriteFailure<CalendarEvent>() },
-  async deleteEvent(id) { const events = calendarRepository.read({ fallback: [], expectedVersion: STORAGE_VERSION }); return calendarRepository.write(events.filter((item) => item.id !== id), STORAGE_VERSION) ? success(id) : storageWriteFailure<string>() },
+  async getEvents() { return readCalendarData() },
+  async createEvent(event) {
+    const result = readCalendarData()
+    if (!result.ok) return result
+    const created: CalendarEvent = { ...event, id: crypto.randomUUID() }
+    return calendarRepository.write([created, ...result.data], STORAGE_VERSION)
+      ? success(created)
+      : storageWriteFailure<CalendarEvent>()
+  },
+  async updateEvent(event) {
+    const result = readCalendarData()
+    if (!result.ok) return result
+    return calendarRepository.write(result.data.map((item) => item.id === event.id ? event : item), STORAGE_VERSION)
+      ? success(event)
+      : storageWriteFailure<CalendarEvent>()
+  },
+  async deleteEvent(id) {
+    const result = readCalendarData()
+    if (!result.ok) return result
+    return calendarRepository.write(result.data.filter((item) => item.id !== id), STORAGE_VERSION)
+      ? success(id)
+      : storageWriteFailure<string>()
+  },
 }
 
 export const mockFileMetadataService: FileMetadataService = {

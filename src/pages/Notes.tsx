@@ -17,6 +17,7 @@ export function Notes() {
         if (result.ok) {
           setNotes(result.data)
           setSelected(result.data[0]?.id ?? '')
+          setTitleDraft(result.data[0]?.title ?? '')
         } else {
           setError(result.error.message)
         }
@@ -33,9 +34,6 @@ export function Notes() {
   const [search, setSearch] = useState('')
   const [titleDraft, setTitleDraft] = useState('')
 
-  useEffect(() => {
-    setTitleDraft(active?.title ?? '')
-  }, [active?.id, active?.title])
 
   const addNote = async () => {
     setError(null)
@@ -51,6 +49,7 @@ export function Notes() {
       if (result.ok) {
         setNotes((current) => [result.data, ...current])
         setSelected(result.data.id)
+        setTitleDraft(result.data.title)
       } else {
         setError(result.error.message)
       }
@@ -59,7 +58,10 @@ export function Notes() {
     }
   }
 
-  const selectNote = (id: Note['id']) => setSelected(id)
+  const selectNote = (id: Note['id']) => {
+    setSelected(id)
+    setTitleDraft(notes.find((note) => note.id === id)?.title ?? '')
+  }
 
   const updateNote = async (patch: Partial<Note>) => {
     if (!active) return
@@ -87,6 +89,7 @@ export function Notes() {
         setNotes(remainingNotes)
         if (selected === id) {
           setSelected(remainingNotes[0]?.id ?? '')
+          setTitleDraft(remainingNotes[0]?.title ?? '')
         }
       } else {
         setError(result.error.message)

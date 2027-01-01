@@ -105,3 +105,79 @@
   .alad-calendar-controls>[role=group]{flex:1;justify-content:center}
   .alad-calendar-controls>button{justify-content:center}
 }
+
+/* Settings page — premium preference controls and responsive grouping. */
+.alad-settings-page{max-width:1040px}
+.alad-settings-overview{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px 22px;border:1px solid #e4eaf4;border-radius:18px;background:linear-gradient(112deg,#f6f9ff 0%,#fbfaff 100%)}
+.alad-settings-overview-copy{display:flex;align-items:center;gap:13px;min-width:0}
+.alad-settings-overview-icon,.alad-settings-section-icon{display:grid;place-items:center;flex:0 0 auto;width:38px;height:38px;border:1px solid #e2e9fb;border-radius:12px;background:linear-gradient(145deg,#edf4ff,#f4f0ff);color:#5471d0}
+.alad-settings-overview-title{font-size:13px;font-weight:700;color:#1c2b49}
+.alad-settings-overview-description{margin-top:3px;font-size:11px;color:#8190a6}
+.alad-settings-device-status{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid #e3eaf4;border-radius:999px;background:#fff;padding:7px 10px;font-size:10px;font-weight:650;color:#61718b}
+.alad-settings-device-status>span{width:6px;height:6px;border-radius:50%;background:#31a77a;box-shadow:0 0 0 3px #e7f7f0}
+.alad-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.alad-settings-card{min-width:0;padding:21px;border:1px solid #e5eaf2;border-radius:18px;background:#fff;box-shadow:0 9px 26px rgba(26,45,80,.035)}
+.alad-settings-section-heading{display:flex;align-items:center;gap:12px;margin-bottom:19px}
+.alad-settings-section-heading h2,.alad-settings-reset-card h2{font-size:13px;font-weight:750;letter-spacing:-.015em;color:#1d2b47}
+.alad-settings-section-heading p,.alad-settings-reset-card p{margin-top:4px;font-size:11px;line-height:1.65;color:#8491a5}
+.alad-settings-theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.alad-settings-theme-option{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:12px;padding:13px 11px;border:1px solid #e8edf5;border-radius:13px;background:#fff;text-align:left;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease}
+.alad-settings-theme-option:hover{border-color:#cbd8f5;background:#fbfcff}
+.alad-settings-theme-option[aria-pressed=true]{border-color:#aebff0;background:linear-gradient(145deg,#f5f8ff,#fbfaff);box-shadow:0 0 0 2px rgba(87,116,207,.08)}
+.alad-settings-theme-icon{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#f1f4fb;color:#6478c8}
+.alad-settings-theme-copy{display:grid;gap:4px}
+.alad-settings-theme-copy strong{font-size:11px;color:#263653}
+.alad-settings-theme-copy small{font-size:9px;line-height:1.45;color:#8995a8}
+.alad-settings-theme-check{display:grid;place-items:center;width:17px;height:17px;border:1px solid #e0e6f0;border-radius:50%;color:#fff}
+.alad-settings-theme-option[aria-pressed=true] .alad-settings-theme-check{border-color:#5574d2;background:#5574d2}
+.alad-settings-preference-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:3px 0}
+.alad-settings-preference-row strong{font-size:12px;color:#293852}
+.alad-settings-preference-row p{max-width:300px;margin-top:4px;font-size:10px;line-height:1.6;color:#8793a6}
+.alad-settings-switch{position:relative;flex:0 0 auto;width:42px;height:24px;padding:2px;border:0;border-radius:999px;background:#dce3ed;transition:background .16s ease}
+.alad-settings-switch>span{display:block;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 3px #1c2b4933;transition:transform .16s ease}
+.alad-settings-switch.is-on{background:#5274d5}
+.alad-settings-switch.is-on>span{transform:translateX(18px)}
+.alad-settings-switch:focus-visible,.alad-settings-theme-option:focus-visible,.alad-settings-primary-button:focus-visible,.alad-settings-reset-button:focus-visible{outline:3px solid #b9ccff;outline-offset:3px}
+.alad-settings-note{margin-top:15px;padding-top:12px;border-top:1px solid #f0f2f6;font-size:10px;line-height:1.6;color:#929daf}
+.alad-settings-avatar{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#536fd0;color:#fff;font-size:10px;font-weight:700}
+.alad-settings-field-label{display:block;margin-bottom:7px;font-size:10px;font-weight:700;color:#64728a}
+.alad-settings-profile-input{width:100%;height:42px;padding:0 12px;border:1px solid #e2e8f1;border-radius:11px;background:#fff;font-size:12px;color:#263653;outline:none;transition:border-color .16s ease,box-shadow .16s ease}
+.alad-settings-profile-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.alad-settings-profile-footer>span{font-size:10px;color:#9aa5b5}
+.alad-settings-primary-button{min-height:36px;padding:0 14px;border:0;border-radius:10px;background:#4268ce;color:#fff;font-size:10px;font-weight:700;box-shadow:0 4px 10px #4268ce25;transition:background .16s ease}
+.alad-settings-primary-button:hover{background:#3458ba}
+.alad-settings-primary-button:disabled,.alad-settings-switch:disabled,.alad-settings-theme-option:disabled{cursor:not-allowed;opacity:.55}
+.alad-settings-detail-list{display:grid;gap:0}
+.alad-settings-detail-list>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f0f2f6}
+.alad-settings-detail-list>div:last-child{border-bottom:0}
+.alad-settings-detail-list span{font-size:10px;color:#8491a5}
+.alad-settings-detail-list strong{overflow-wrap:anywhere;text-align:right;font-size:10px;color:#34435e}
+.alad-settings-reset-card{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fbfcfe}
+.alad-settings-reset-card p{max-width:620px}
+.alad-settings-reset-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:36px;padding:0 12px;border:1px solid #e1e7f0;border-radius:10px;background:#fff;color:#68768c;font-size:10px;font-weight:650;transition:border-color .16s ease,color .16s ease,background .16s ease}
+.alad-settings-reset-button:hover:not(:disabled){border-color:#cbd7ed;background:#f7f9ff;color:#405fbd}
+.alad-settings-reset-button:disabled{cursor:not-allowed;opacity:.45}
+.alad-settings-loading{padding:32px;border:1px solid #e7ecf4;border-radius:16px;background:#fff;color:#8290a4;text-align:center;font-size:12px}
+.alad-settings-feedback{margin-top:4px;font-size:11px;font-weight:600}
+.alad-settings-feedback.is-success{color:#16805b}
+.alad-settings-feedback.is-error{color:#b42332}
+@media(max-width:760px){.alad-settings-grid{grid-template-columns:1fr}.alad-settings-reset-card{grid-column:auto}}
+@media(max-width:520px){.alad-settings-overview{align-items:flex-start;flex-direction:column;padding:16px}.alad-settings-theme-options{gap:6px}.alad-settings-theme-option{padding:10px 8px}.alad-settings-theme-copy small{font-size:8px}.alad-settings-reset-card{align-items:flex-start;flex-direction:column}.alad-settings-reset-button{width:100%}}
+@media(prefers-reduced-motion:reduce){.alad-settings-theme-option,.alad-settings-switch,.alad-settings-switch>span,.alad-settings-primary-button,.alad-settings-reset-button{transition:none}}
+/* Dark appearance is applied at the workspace shell and shared surfaces. */
+html[data-theme="dark"]{color-scheme:dark;background:#101827}
+html[data-theme="dark"] body,html[data-theme="dark"] .alad-workspace{background:#101827!important;color:#e5eaf3}
+html[data-theme="dark"] .alad-sidebar,html[data-theme="dark"] .alad-topbar{background:#151f30!important;border-color:#263449!important}
+html[data-theme="dark"] .alad-sidebar a,html[data-theme="dark"] .alad-topbar h1{color:#d8e1ef}
+html[data-theme="dark"] .alad-secondary-page{color:#e1e8f3}
+html[data-theme="dark"] .alad-page-header-title,html[data-theme="dark"] .alad-settings-card h2,html[data-theme="dark"] .alad-settings-reset-card h2{color:#e6edf8}
+html[data-theme="dark"] .alad-settings-card,html[data-theme="dark"] .alad-settings-loading{border-color:#2a394e;background:#172337;box-shadow:0 10px 28px rgba(0,0,0,.12)}
+html[data-theme="dark"] .alad-settings-overview,html[data-theme="dark"] .alad-settings-reset-card{border-color:#2a394e;background:linear-gradient(112deg,#19283d,#1b2338)}
+html[data-theme="dark"] .alad-settings-overview-title,html[data-theme="dark"] .alad-settings-theme-copy strong,html[data-theme="dark"] .alad-settings-preference-row strong,html[data-theme="dark"] .alad-settings-detail-list strong{color:#e2eaf6}
+html[data-theme="dark"] .alad-settings-overview-description,html[data-theme="dark"] .alad-settings-section-heading p,html[data-theme="dark"] .alad-settings-reset-card p,html[data-theme="dark"] .alad-settings-preference-row p,html[data-theme="dark"] .alad-settings-note,html[data-theme="dark"] .alad-settings-detail-list span{color:#9aa9bd}
+html[data-theme="dark"] .alad-settings-theme-option,html[data-theme="dark"] .alad-settings-reset-button,html[data-theme="dark"] .alad-settings-profile-input{border-color:#34445c;background:#1d2b40;color:#e5eaf3}
+html[data-theme="dark"] .alad-settings-theme-option[aria-pressed=true]{border-color:#647fc9;background:#223451}
+html[data-theme="dark"] .alad-settings-theme-icon{background:#263752;color:#a8baff}
+html[data-theme="dark"] .alad-settings-device-status{border-color:#34445c;background:#1d2b40;color:#bac8db}
+html[data-theme="dark"] .alad-settings-detail-list>div{border-color:#2a394e}
+html[data-theme="dark"] .alad-settings-theme-copy small{color:#a2aec0}

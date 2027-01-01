@@ -306,6 +306,9 @@ export function Assistant() {
           </div>
         )}
 
+        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {activeInteraction === 'preparing' ? 'Preparing response.' : activeInteraction === 'streaming' ? 'ALAD is responding.' : activeInteraction === 'completed' ? 'Response complete.' : activeInteraction === 'failed' ? 'Response failed.' : activeInteraction === 'cancelled' ? 'Response cancelled.' : ''}
+        </p>
         <div className="shrink-0 px-4 pb-4 sm:px-6">
           <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_8px_30px_rgba(15,23,42,0.07)] focus-within:border-blue-300">
             <textarea
@@ -319,7 +322,12 @@ export function Assistant() {
                 event.currentTarget.style.overflowY = event.currentTarget.scrollHeight > 160 ? 'auto' : 'hidden'
               }}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey) {
+                if (
+                  event.key === 'Enter'
+                  && !event.shiftKey
+                  && !event.isComposing
+                  && event.nativeEvent.isComposing !== true
+                ) {
                   event.preventDefault()
                   void sendMessage()
                 }
@@ -330,7 +338,10 @@ export function Assistant() {
               disabled={!active || isGenerating}
             />
             <div className="flex items-center justify-between px-1">
-              <p className="px-2 text-xs text-slate-400">Text chat · Attachments and voice are not enabled in this demo</p>
+              <div className="min-w-0 px-2">
+                <p className="text-xs text-slate-400">Text chat · Attachments and voice are not enabled in this demo</p>
+                <p className="mt-1 text-[10px] text-slate-400">Enter to send · Shift + Enter for a new line</p>
+              </div>
               {isGenerating ? (
                 <button type="button" onClick={() => active && void conversationManager.cancel(active.id)} className="flex h-8 items-center gap-2 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white" aria-label="Stop response"><Square size={12} fill="currentColor" /> Stop</button>
               ) : (

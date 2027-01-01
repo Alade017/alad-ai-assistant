@@ -11,7 +11,6 @@ import {
   Sparkles,
   Square,
   Trash2,
-  X,
 } from 'lucide-react'
 import { conversationManager, type ConversationManagerState } from '../services/conversationManager'
 import { isChatMessage } from '../types/conversation'

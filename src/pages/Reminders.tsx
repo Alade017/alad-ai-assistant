@@ -34,8 +34,21 @@ export function Reminders() {
   }, [])
 
   useEffect(() => {
-    void loadReminders()
-  }, [loadReminders])
+    let active = true
+    services.reminders.getReminders()
+      .then((result) => {
+        if (!active) return
+        if (result.ok) setItems(result.data)
+        else setLoadError(result.error.message)
+      })
+      .catch((error: unknown) => {
+        if (active) setLoadError(error instanceof Error ? error.message : 'Reminders could not be loaded.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => { active = false }
+  }, [])
 
   const add = async () => {
     const normalizedTitle = title.trim()
@@ -164,9 +177,9 @@ export function Reminders() {
                 onClick={() => void toggleComplete(item)}
                 disabled={busy}
                 aria-pressed={item.completed}
-                className={`mt-5 h-9 rounded-xl px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50 ${item.completed ? 'bg-slate-100 text-slate-500' : 'bg-blue-50 text-blue-700'}`}
+                className={`mt-5 inline-flex h-9 items-center gap-2 rounded-xl px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50 ${item.completed ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}
               >
-                <Check size={14} /> {item.completed ? 'Completed' : 'Mark complete'}
+                <Check size={14} /> {item.completed ? 'Marked complete' : 'Mark complete'}
               </button>
             </article>
           ))}

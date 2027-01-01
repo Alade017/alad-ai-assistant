@@ -7,6 +7,8 @@ export function Notes() {
   const [error, setError] = useState<string | null>(null)
   const [notes, setNotes] = useState<Note[]>([])
   const [selected, setSelected] = useState<Note['id']>('')
+  const [search, setSearch] = useState('')
+  const [titleDraft, setTitleDraft] = useState('')
 
   useEffect(() => {
     let active = true
@@ -30,9 +32,6 @@ export function Notes() {
       active = false
     }
   }, [])
-
-  const [search, setSearch] = useState('')
-  const [titleDraft, setTitleDraft] = useState('')
 
 
   const addNote = async () => {

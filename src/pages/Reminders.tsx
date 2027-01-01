@@ -134,7 +134,7 @@ export function Reminders() {
           <Plus size={18} />
         </button>
       </div>
-      loading ? (
+      {loading ? (
         <div role="status" className="py-16 text-center text-sm text-slate-500">Loading reminders…</div>
       ) : loadError ? null : items.length > 0 ? (
         <div className="grid gap-3 md:grid-cols-2">
@@ -185,7 +185,7 @@ export function Reminders() {
             There are no reminders to show. Add a reminder above to keep your next important moment in view.
           </p>
         </section>
-      )
+      )}
     </div>
   )
 }

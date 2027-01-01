@@ -21,7 +21,6 @@ export function Reminders() {
   const [pendingId, setPendingId] = useState<string | null>(null)
 
   const loadReminders = useCallback(async () => {
-    setLoading(true)
     setLoadError(null)
     try {
       const result = await services.reminders.getReminders()
@@ -116,7 +115,7 @@ export function Reminders() {
       {loadError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <span>{loadError}</span>
-          <button type="button" onClick={() => void loadReminders()} className="font-semibold underline">Retry loading</button>
+          <button type="button" onClick={() => { setLoading(true); void loadReminders() }} className="font-semibold underline">Retry loading</button>
         </div>
       )}
       {mutationError && <p role="alert" className="text-sm text-red-700">{mutationError}</p>}

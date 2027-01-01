@@ -86,7 +86,10 @@ export function Settings() {
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
         locale: navigator.language || 'en',
       })
-      if (result.ok) setFeedback('Profile saved on this device.')
+      if (result.ok) {
+        window.dispatchEvent(new CustomEvent('alad:profile-updated', { detail: result.data }))
+        setFeedback('Profile saved on this device.')
+      }
       else setError(result.error.message)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Profile could not be saved.')

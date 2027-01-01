@@ -49,6 +49,12 @@ export function AppShell({ children }: AppShellProps) {
   useEffect(() => setMobileMenuOpen(false), [location.pathname, setMobileMenuOpen])
 
   useEffect(() => {
+    const refreshProfile = () => setProfile(getProfile())
+    window.addEventListener('alad:profile-updated', refreshProfile)
+    return () => window.removeEventListener('alad:profile-updated', refreshProfile)
+  }, [])
+
+  useEffect(() => {
     const root = document.documentElement
     const media = window.matchMedia?.('(prefers-color-scheme: dark)')
     let currentSettings: ApplicationSettings | null = null

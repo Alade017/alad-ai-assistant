@@ -9,7 +9,7 @@ import { getProfile } from '../data/profile'
 export function Account() {
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [displayName, setDisplayName] = useState(getProfile().name === 'Guest' ? '' : getProfile().name)
-  const [isGuest, setIsGuest] = useState(true)
+  const isGuest = true
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState<string | null>(null)
@@ -17,15 +17,13 @@ export function Account() {
 
   useEffect(() => {
     let active = true
-    Promise.all([services.profile.getProfile(), services.auth.getSession()])
-      .then(([profileResult, sessionResult]) => {
+    services.profile.getProfile()
+      .then((profileResult) => {
         if (!active) return
         if (profileResult.ok) {
           setProfile(profileResult.data)
           setDisplayName(profileResult.data?.displayName ?? '')
         } else setError(profileResult.error.message)
-        if (sessionResult.ok) setIsGuest(sessionResult.data.status !== 'authenticated')
-        else setError(sessionResult.error.message)
       })
       .catch((cause: unknown) => {
         if (active) setError(cause instanceof Error ? cause.message : 'Account details could not be loaded.')

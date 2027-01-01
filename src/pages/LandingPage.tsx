@@ -23,7 +23,7 @@ function ProductPreview() {
   return <div className="lp-window">
     <div className="lp-windowbar"><span className="lp-dots"><i/><i/><i/></span><span className="lp-address">✦ &nbsp; ALAD / workspace</span><span className="lp-avatar">A</span></div>
     <div className="lp-workspace">
-      <aside className="lp-sidebar"><AladLogo size={25}/><button><Sparkles size={13}/> New conversation</button><small>WORKSPACE</small><span className="selected"><MessageCircle/> Assistant</span><span><MessagesSquare/> Conversations</span><span><Check/> Tasks</span><span><CalendarDays/> Calendar</span><span><FileText/> Notes</span><span><FolderClosed/> Files</span><div className="lp-side-memory"><BrainCircuit/> Memory</div></aside>
+      <aside className="lp-sidebar"><AladLogo size={25}/><span className="lp-preview-action"><Sparkles size={13}/> New conversation</span><small>WORKSPACE</small><span className="selected"><MessageCircle/> Assistant</span><span><MessagesSquare/> Conversations</span><span><Check/> Tasks</span><span><CalendarDays/> Calendar</span><span><FileText/> Notes</span><span><FolderClosed/> Files</span><div className="lp-side-memory"><BrainCircuit/> Memory</div></aside>
       <div className="lp-main"><div className="lp-welcome"><small>YOUR WORKSPACE</small><h3>Good morning</h3><p>What would you like to make progress on?</p></div><div className="lp-chat"><div className="lp-user">Help me make a clear plan for the week.</div><div className="lp-answer"><AladSymbol size={23}/><div><b>Let's shape your week.</b><p>Start with the outcomes that matter, then give each one a realistic next step.</p>{['Set your priorities','Make room for the work','Keep the next step visible'].map((v,i)=><div className="lp-plan" key={v}><em>0{i+1}</em><span><b>{v}</b><small>{['Choose the three outcomes that matter most.','Put focused time around each priority.','Capture follow-ups as tasks or reminders.'][i]}</small></span></div>)}</div></div><div className="lp-input">Ask ALAD anything… <span><ArrowRight size={14}/></span></div></div><div className="lp-mini-grid"><div><small>TASKS</small><b>Plan the week</b><span>Next step · Today</span></div><div><small>CALENDAR</small><b>Focus time</b><span>Tomorrow · 10:00</span></div></div></div>
       <aside className="lp-agenda"><small>YOUR DAY</small>{[['Review priorities','09:00 · Task'],['Project planning','11:30 · Calendar'],['Send the follow-up','15:00 · Reminder']].map(([a,b])=><div className="lp-agenda-row" key={a}><i/><span><b>{a}</b><small>{b}</small></span></div>)}<div className="lp-memory"><BrainCircuit/><b>Memory</b><small>Your saved context stays close to your conversations.</small></div></aside>
     </div>
@@ -39,7 +39,7 @@ export function LandingPage() {
   useEffect(() => {
     if (!menuOpen) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close()
+      if (event.key === 'Escape') setMenuOpen(false)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)

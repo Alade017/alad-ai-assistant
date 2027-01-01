@@ -2614,7 +2614,7 @@
 }
 
 
-/* Landing header alignment and supplied ALAD wordmark */
+/* Header alignment: desktop layout with an explicit mobile menu state. */
 .alad-landing .lp-header-inner {
   display: grid;
   grid-template-columns: minmax(150px, 1fr) auto auto;
@@ -2656,6 +2656,7 @@
   line-height: 1.2;
 }
 .alad-landing .lp-header-actions {
+  display: flex;
   align-items: center;
   justify-self: end;
   gap: clamp(14px, 1.8vw, 22px);
@@ -2675,9 +2676,43 @@
   .alad-landing .lp-header-actions { gap: 12px; }
 }
 @media (max-width: 900px) {
-  .alad-landing .lp-header-inner { display: flex; justify-content: space-between; }
+  .alad-landing .lp-header-inner {
+    display: flex;
+    justify-content: space-between;
+  }
   .alad-landing .lp-header-brand { width: 132px; height: 42px; }
+  .alad-landing .lp-header nav {
+    display: none;
+    position: absolute;
+    top: 76px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 16px 22px 22px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 18px 30px rgba(23, 33, 61, .08);
+  }
+  .alad-landing .lp-header nav.open { display: flex; }
+  .alad-landing .lp-header nav a { min-height: 44px; padding: 13px 4px; }
+  .alad-landing .lp-header nav .lp-mobile-cta {
+    display: flex !important;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .alad-landing .lp-header-actions { display: none; }
+  .alad-landing .lp-menu {
+    display: grid;
+    place-items: center;
+    position: relative;
+    z-index: 2;
+    cursor: pointer;
+  }
 }
 @media (max-width: 640px) {
   .alad-landing .lp-header-brand { width: 116px; height: 40px; }
+  .alad-landing .lp-header nav { top: 64px; }
 }

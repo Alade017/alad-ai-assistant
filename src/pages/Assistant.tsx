@@ -325,7 +325,6 @@ export function Assistant() {
                 if (
                   event.key === 'Enter'
                   && !event.shiftKey
-                  && !event.isComposing
                   && event.nativeEvent.isComposing !== true
                 ) {
                   event.preventDefault()

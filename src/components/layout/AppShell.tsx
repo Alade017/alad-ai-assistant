@@ -245,7 +245,7 @@ export function AppShell({ children }: AppShellProps) {
             <button
               type="button"
               className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"
-              aria-label="Notifications"
+              aria-label="Open reminders"
               onClick={() => navigate('/reminders')}
             >
               <Bell size={17} />
@@ -255,7 +255,7 @@ export function AppShell({ children }: AppShellProps) {
               type="button"
               onClick={() => navigate('/settings')}
               className="flex h-9 items-center gap-2 rounded-xl px-1.5 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"
-              aria-label="Open profile settings"
+              aria-label="Open settings"
             >
               <span className="grid h-7 w-7 place-items-center rounded-full bg-slate-900 text-[10px] font-bold text-white">{initials}</span>
               <span className="hidden text-left md:block">

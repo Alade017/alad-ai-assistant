@@ -68,3 +68,31 @@
   .alad-landing .lp-hero-copy > p { font-size: 15px; }
   .alad-landing .lp-cap-copy p { font-size: 14px; }
 }
+
+
+/* Keep the landing header usable at tablet widths before switching to the compact menu. */
+@media (max-width: 900px) {
+  .lp-header nav {
+    display: none;
+    position: absolute;
+    top: 72px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 16px 22px 22px;
+    background: white;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 14px 25px #17264b12;
+    align-items: stretch;
+    gap: 0;
+    flex-direction: column;
+  }
+  .lp-header nav.open { display: flex; }
+  .lp-header nav a { padding: 13px 4px; }
+  .lp-header nav .lp-mobile-cta { display: flex !important; }
+  .lp-header-actions { display: none; }
+  .lp-menu { display: grid; place-items: center; }
+}
+@media (max-width: 640px) {
+  .lp-header nav { top: 64px; }
+}

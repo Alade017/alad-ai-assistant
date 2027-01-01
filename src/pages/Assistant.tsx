@@ -10,7 +10,7 @@ import {
   FileText,
   ListChecks,
   Plus,
-  Menu,
+  PanelLeftOpen,
   RefreshCw,
   Search,
   Sparkles,
@@ -386,7 +386,7 @@ export function Assistant() {
       <section className="alad-chat-stage flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="alad-chat-topbar flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <button type="button" ref={mobileHistoryTriggerRef} onClick={() => setMobileHistoryOpen(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 md:hidden" aria-label="Open conversation history"><Menu size={18} /></button>
+            <button type="button" ref={mobileHistoryTriggerRef} onClick={() => setMobileHistoryOpen(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 md:hidden" aria-label="Open chat history"><PanelLeftOpen size={18} /></button>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-700"><Sparkles size={17} /></span>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-slate-900">ALAD Intelligence</p>
@@ -464,7 +464,7 @@ export function Assistant() {
           {activeInteraction === 'preparing' ? 'Preparing response.' : activeInteraction === 'streaming' ? 'ALAD is responding.' : activeInteraction === 'completed' ? 'Response complete.' : activeInteraction === 'failed' ? 'Response failed.' : activeInteraction === 'cancelled' ? 'Response cancelled.' : ''}
         </p>
         <div className="alad-chat-composer shrink-0 px-4 pb-4 sm:px-6">
-          <div className="alad-chat-composer-surface relative mx-auto max-w-3xl rounded-[1.4rem] border border-slate-200 bg-white p-2.5 shadow-[0_8px_30px_rgba(15,23,42,0.07)] transition focus-within:border-blue-300 focus-within:shadow-[0_8px_34px_rgba(37,99,235,0.12)] sm:p-3">
+          <div className={`alad-chat-composer-surface relative mx-auto max-w-3xl rounded-[1.4rem] border border-slate-200 bg-white p-2.5 shadow-[0_8px_30px_rgba(15,23,42,0.07)] transition focus-within:border-blue-300 focus-within:shadow-[0_8px_34px_rgba(37,99,235,0.12)] sm:p-3 ${isGenerating ? "is-generating" : ""}`} aria-busy={isGenerating} data-generation-state={isGenerating ? "active" : "idle"}>
             {composerMenuOpen && (
               <div id="composer-prompt-menu" role="group" aria-label="Starter prompts" className="absolute bottom-[calc(100%+0.6rem)] left-0 z-30 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
                 <p className="px-2.5 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Start with a prompt</p>

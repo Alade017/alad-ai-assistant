@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ChevronLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react'
 import type { CalendarEvent } from '../types/domain'
+import { DateField, SelectField, TimeField } from '../components/ui/PickerFields'
 import { services } from '../services/serviceRegistry'
 
 type CalendarView = 'Month' | 'Week' | 'Day'
@@ -202,12 +203,12 @@ export function Calendar() {
             <div className="mt-5 space-y-3">
               <label className="block text-xs font-semibold text-slate-600">Title<input autoFocus required value={draft.title} onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>
               <div className="grid grid-cols-2 gap-3">
-                <label className="block text-xs font-semibold text-slate-600">Date<input required type="date" value={draft.date} onChange={(event) => setDraft((current) => ({ ...current, date: event.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>
-                <label className="block text-xs font-semibold text-slate-600">Time<input required type="time" value={draft.time} onChange={(event) => setDraft((current) => ({ ...current, time: event.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>
+                <label className="block text-xs font-semibold text-slate-600">Date<DateField value={draft.date} onChange={date => setDraft(current => ({ ...current, date }))} required /></label>
+                <label className="block text-xs font-semibold text-slate-600">Time<TimeField value={draft.time} onChange={time => setDraft(current => ({ ...current, time }))} /></label>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block text-xs font-semibold text-slate-600">Duration<input required value={draft.duration} onChange={(event) => setDraft((current) => ({ ...current, duration: event.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>
-                <label className="block text-xs font-semibold text-slate-600">Color<select value={draft.color} onChange={(event) => setDraft((current) => ({ ...current, color: event.target.value as CalendarEvent['color'] }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50"><option value="blue">Blue</option><option value="violet">Violet</option><option value="amber">Amber</option><option value="emerald">Emerald</option></select></label>
+                <label className="block text-xs font-semibold text-slate-600">Color<SelectField ariaLabel="Event color" value={draft.color} onChange={color => setDraft(current => ({ ...current, color: color as CalendarEvent["color"] }))} options={[{value:"blue",label:"Blue"},{value:"violet",label:"Violet"},{value:"amber",label:"Amber"},{value:"emerald",label:"Emerald"}]} /></label>
               </div>
             </div>
             {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}

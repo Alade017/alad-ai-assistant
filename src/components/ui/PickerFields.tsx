@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3 } from 'lucide-react'
 
-type Props = { value: string; onChange: (value: string) => void; required?: boolean; disabled?: boolean }
+type Props = { value: string; onChange: (value: string) => void; disabled?: boolean }
 function useDismiss(ref: RefObject<HTMLDivElement | null>, close: () => void, open: boolean) {
   useEffect(() => {
     if (!open) return
@@ -15,7 +15,7 @@ function useDismiss(ref: RefObject<HTMLDivElement | null>, close: () => void, op
 const dateKey = (d: Date) => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-')
 const parseDate = (v: string) => { const [y,m,d] = v.split('-').map(Number); return y && m && d ? new Date(y,m-1,d,12) : new Date() }
 
-export function DateField({value,onChange,required,disabled}: Props) {
+export function DateField({value,onChange,disabled}: Props) {
   const [open,setOpen] = useState(false)
   const [month,setMonth] = useState(() => { const d=parseDate(value); return new Date(d.getFullYear(),d.getMonth(),1) })
   const ref=useRef<HTMLDivElement>(null), id=useId(), selected=parseDate(value)
@@ -26,7 +26,6 @@ export function DateField({value,onChange,required,disabled}: Props) {
   const label=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(selected)
   return <div ref={ref} className="alad-picker-field">
     <button id={id} type="button" disabled={disabled} aria-haspopup="dialog" aria-expanded={open} aria-label="Choose date" onClick={()=>{setMonth(new Date(selected.getFullYear(),selected.getMonth(),1));setOpen(v=>!v)}} className="alad-picker-trigger"><span>{value?label:'Select date'}</span><CalendarDays size={17}/></button>
-    {required && <input aria-hidden="true" tabIndex={-1} className="alad-picker-required" value={value} onChange={()=>undefined} required/>}
     {open && <div className="alad-picker-popover alad-date-popover" role="dialog" aria-label="Choose a date">
       <div className="alad-picker-popover-head"><button type="button" aria-label="Previous month" onClick={()=>setMonth(d=>new Date(d.getFullYear(),d.getMonth()-1,1))}><ChevronLeft size={17}/></button><strong>{new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric'}).format(month)}</strong><button type="button" aria-label="Next month" onClick={()=>setMonth(d=>new Date(d.getFullYear(),d.getMonth()+1,1))}><ChevronRight size={17}/></button></div>
       <div className="alad-date-grid alad-date-weekdays">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=><span key={x}>{x}</span>)}</div>

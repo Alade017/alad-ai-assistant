@@ -75,6 +75,7 @@ export function Assistant() {
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [deletePending, setDeletePending] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const composerRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     const unsubscribe = conversationManager.subscribe(setManagerState)
@@ -93,6 +94,9 @@ export function Assistant() {
   const activeInteraction = active ? managerState.interactionByConversation[active.id] ?? 'idle' : 'idle'
   const activeError = active ? managerState.errorByConversation[active.id] : null
   const isGenerating = activeInteraction === 'preparing' || activeInteraction === 'streaming'
+  const latestRegenerableMessageId = [...activeMessages].reverse().find((message) =>
+    message.role === 'assistant' && (message.status === 'complete' || message.status === 'error'),
+  )?.id
 
   const filteredConversations = managerState.conversations.filter((conversation) =>
     conversation.title.toLowerCase().includes(search.toLowerCase()),
@@ -269,7 +273,7 @@ export function Assistant() {
                         {message.status === 'streaming' && message.role === 'assistant' && <span className="ml-1 inline-block h-4 w-1 animate-pulse rounded-full bg-blue-600 align-middle" />}
                       </div>
                       {message.role === 'user' && <p className="mt-1.5 text-right text-[10px] text-slate-400">{message.timestamp}</p>}
-                      {message.role === 'assistant' && message.status === 'complete' && message.content && (
+                      {message.role === 'assistant' && message.id === latestRegenerableMessageId && message.status === 'complete' && message.content && (
                         <div className="mt-2 flex items-center gap-1 text-slate-400">
                           <button type="button" onClick={() => void navigator.clipboard?.writeText(message.content)} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-slate-100" aria-label="Copy response"><Copy size={13} /></button>
                           <button type="button" onClick={() => void regenerate()} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-slate-100" aria-label="Regenerate response"><RefreshCw size={13} /></button>
@@ -298,8 +302,15 @@ export function Assistant() {
         <div className="shrink-0 px-4 pb-4 sm:px-6">
           <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_8px_30px_rgba(15,23,42,0.07)] focus-within:border-blue-300">
             <textarea
+              ref={composerRef}
+              aria-label="Message ALAD"
               value={draft}
-              onChange={(event) => setDraft(event.target.value)}
+              onChange={(event) => {
+                setDraft(event.target.value)
+                event.currentTarget.style.height = 'auto'
+                event.currentTarget.style.height = `${Math.min(event.currentTarget.scrollHeight, 160)}px`
+                event.currentTarget.style.overflowY = event.currentTarget.scrollHeight > 160 ? 'auto' : 'hidden'
+              }}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.shiftKey) {
                   event.preventDefault()
@@ -309,14 +320,14 @@ export function Assistant() {
               rows={2}
               placeholder="Message ALAD…"
               className="max-h-40 w-full resize-none border-0 bg-transparent px-3 py-3 text-base leading-6 outline-none placeholder:text-slate-400"
-              disabled={isGenerating}
+              disabled={!active || isGenerating}
             />
             <div className="flex items-center justify-between px-1">
               <p className="px-2 text-xs text-slate-400">Text chat · Attachments and voice are not enabled in this demo</p>
               {isGenerating ? (
                 <button type="button" onClick={() => active && void conversationManager.cancel(active.id)} className="flex h-8 items-center gap-2 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white" aria-label="Stop response"><Square size={12} fill="currentColor" /> Stop</button>
               ) : (
-                <button type="button" onClick={() => void sendMessage()} disabled={!draft.trim()} className="grid h-8 w-8 place-items-center rounded-lg bg-blue-600 text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400" aria-label="Send message"><Send size={15} /></button>
+                <button type="button" onClick={() => void sendMessage()} disabled={!active || !draft.trim()} className="grid h-8 w-8 place-items-center rounded-lg bg-blue-600 text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400" aria-label="Send message"><Send size={15} /></button>
               )}
             </div>
           </div>

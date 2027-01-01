@@ -69,7 +69,7 @@ export function AppShell({ children }: AppShellProps) {
   const pageTitle = pageTitles[location.pathname] ?? 'Assistant'
 
   const sidebar = (
-    <aside className="flex h-full flex-col border-r border-slate-200/80 bg-white">
+    <aside aria-label="Workspace navigation" className="flex h-full flex-col border-r border-slate-200/80 bg-white">
       <div className="flex h-16 items-center justify-between px-4">
         <button
           type="button"
@@ -101,7 +101,9 @@ export function AppShell({ children }: AppShellProps) {
         <button
           type="button"
           onClick={() => navigate('/assistant')}
-          className={`flex h-11 w-full items-center rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 ${sidebarCollapsed ? 'justify-center px-0' : 'gap-2 px-3'}`}
+          className={`flex h-11 w-full items-center rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-sm shadow-blue-100 transition hover:bg-blue-700 focus-visible:outline-offset-2 ${sidebarCollapsed ? 'justify-center px-0' : 'gap-2 px-3'}`}
+          aria-label={sidebarCollapsed ? 'New conversation' : undefined}
+          title={sidebarCollapsed ? 'New conversation' : undefined}
         >
           <Plus size={18} />
           {!sidebarCollapsed && <span>New conversation</span>}
@@ -120,9 +122,9 @@ export function AppShell({ children }: AppShellProps) {
                   to={item.path}
                   end={item.path === '/dashboard'}
                   className={({ isActive }) =>
-                    `flex h-10 items-center rounded-xl text-sm font-medium transition ${
+                    `relative flex h-10 items-center rounded-xl text-sm font-medium transition-colors focus-visible:outline-offset-2 ${
                       sidebarCollapsed ? 'justify-center' : 'gap-3 px-3'
-                    } ${isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`
+                    } ${isActive ? 'bg-blue-50 text-blue-700 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-blue-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`
                   }
                   title={sidebarCollapsed ? item.label : undefined}
                   aria-label={sidebarCollapsed ? item.label : undefined}
@@ -185,10 +187,12 @@ export function AppShell({ children }: AppShellProps) {
               onClick={() => setMobileMenuOpen(false)}
             />
             <motion.div
-              className="fixed inset-y-0 left-0 z-50 w-[280px] lg:hidden"
-              initial={{ x: -280 }}
+              className="fixed inset-y-0 left-0 z-50 w-[min(86vw,300px)] shadow-2xl lg:hidden"
+              role="region"
+              aria-label="Mobile navigation panel"
+              initial={{ x: -300 }}
               animate={{ x: 0 }}
-              exit={{ x: -280 }}
+              exit={{ x: -300 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
             >
               {sidebar}
@@ -203,7 +207,7 @@ export function AppShell({ children }: AppShellProps) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 lg:hidden"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-offset-2 lg:hidden"
               aria-label="Open navigation"
             >
               <Menu size={19} />

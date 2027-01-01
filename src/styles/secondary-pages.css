@@ -893,3 +893,21 @@ html[data-theme="dark"] .alad-workspace :is(
 @media(prefers-reduced-motion:reduce){
   .alad-workspace :is(.alad-page-search,.alad-notes-search-field,.alad-task-composer,.alad-chat-history-search,.alad-chat-composer-surface,.alad-topbar .relative>div.flex){transition:none}
 }
+
+
+/* Assistant composer: larger writing surface and compact, deliberate controls. */
+.alad-assistant .alad-chat-composer{padding-inline:clamp(14px,3vw,28px)}
+.alad-assistant .alad-chat-composer-surface{border-radius:24px;padding:12px 13px 11px;border-color:#dce5f2;box-shadow:0 12px 38px rgba(24,42,76,.085)}
+.alad-assistant .alad-chat-composer-surface textarea{min-height:82px;max-height:180px;padding:15px 15px 13px;font-size:15px;line-height:1.7}
+.alad-assistant .alad-chat-composer-surface>div:last-child{min-height:52px;padding:9px 3px 0;gap:10px}
+.alad-assistant .alad-chat-composer-surface>div:last-child>button:first-child{width:42px;height:42px;border-color:#e2e8f2;box-shadow:0 1px 2px rgba(20,35,65,.04)}
+.alad-assistant .alad-send-button{width:44px;height:44px}
+.alad-assistant .alad-send-icon{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.alad-assistant .alad-send-button:not(:disabled):hover .alad-send-icon{transform:translate(2px,-2px) rotate(-8deg)}
+.alad-assistant .alad-send-button:not(:disabled):active .alad-send-icon{transform:translate(3px,-3px) scale(.88) rotate(-12deg)}
+.alad-assistant .alad-send-button.has-draft:not(:disabled) .alad-send-icon{animation:alad-send-ready 2.4s ease-in-out infinite}
+@keyframes alad-send-ready{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(1px,-2px) rotate(-5deg)}}
+.alad-assistant .alad-chat-history-search input{min-width:0;width:100%;height:100%;padding:0;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;box-shadow:none!important}
+.alad-assistant .alad-chat-history-search:focus-within{border-color:#91a9ed;box-shadow:0 0 0 3px rgba(65,105,205,.11),0 3px 10px rgba(65,105,205,.05)}
+@media(max-width:767px){.alad-assistant .alad-chat-composer{padding-inline:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}.alad-assistant .alad-chat-composer-surface{border-radius:22px;padding:10px}.alad-assistant .alad-chat-composer-surface textarea{min-height:76px;padding:13px 12px;font-size:16px}.alad-assistant .alad-chat-composer-surface>div:last-child{min-height:48px;padding-top:8px}}
+@media(prefers-reduced-motion:reduce){.alad-assistant .alad-send-icon{transition:none}.alad-assistant .alad-send-button.has-draft:not(:disabled) .alad-send-icon{animation:none}}

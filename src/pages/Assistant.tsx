@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   ChevronDown,
   ArrowUpRight,
-  ArrowUp,
+  Send,
   CalendarDays,
   Code2,
   Copy,
@@ -308,14 +308,14 @@ export function Assistant() {
   return (
     <div className="alad-assistant relative flex h-[calc(100vh-64px)] overflow-hidden bg-white">
       {mobileHistoryOpen && (
-        <button type="button" aria-label="Close conversation history" onClick={() => setMobileHistoryOpen(false)} className="fixed inset-0 z-40 bg-slate-950/30 md:hidden" />
+        <button type="button" aria-label="Close conversation history" onClick={() => setMobileHistoryOpen(false)} className="fixed inset-x-0 bottom-0 top-16 z-40 bg-slate-950/30 md:hidden" />
       )}
       <aside
         ref={mobileHistoryPanelRef}
         aria-label="Conversation history"
         role={mobileHistoryOpen ? 'dialog' : undefined}
         aria-modal={mobileHistoryOpen || undefined}
-        className={`alad-chat-history ${mobileHistoryOpen ? 'fixed inset-y-0 left-0 z-50 flex w-[min(86vw,320px)] shadow-2xl' : 'hidden'} shrink-0 flex-col border-r border-slate-200 bg-slate-50/95 md:relative md:inset-auto md:z-auto md:flex md:w-[244px] md:shadow-none`}
+        className={`alad-chat-history ${mobileHistoryOpen ? 'fixed bottom-0 left-0 top-16 z-50 flex w-[min(86vw,320px)] shadow-2xl' : 'hidden'} shrink-0 flex-col border-r border-slate-200 bg-slate-50/95 md:relative md:inset-auto md:z-auto md:flex md:w-[244px] md:shadow-none`}
       >
         <div className="p-3">
           <div className="mb-2 flex items-center justify-between px-1 md:hidden">
@@ -520,7 +520,7 @@ export function Assistant() {
               {isGenerating ? (
                 <button type="button" onClick={() => active && void conversationManager.cancel(active.id)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-rose-600 text-white shadow-sm shadow-rose-200 transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-100" aria-label="Stop response" title="Stop response"><Square size={14} fill="currentColor" /></button>
               ) : (
-                <button type="button" onClick={() => void sendMessage()} disabled={!active || !draft.trim()} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-white shadow-sm shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none" aria-label="Send message" title={draft.trim() ? 'Send message' : 'Write a message to send'}><ArrowUp size={19} strokeWidth={2.5} /></button>
+                <button type="button" onClick={() => void sendMessage()} disabled={!active || !draft.trim()} className={`alad-send-button grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-white shadow-sm shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none ${draft.trim() ? 'has-draft' : ''}`} aria-label="Send message" title={draft.trim() ? 'Send message' : 'Write a message to send'}><Send size={19} strokeWidth={2} className="alad-send-icon" /></button>
               )}
             </div>
           </div>

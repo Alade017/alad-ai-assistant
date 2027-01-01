@@ -55,7 +55,7 @@ export function Files() {
       <div className="mb-4 flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 transition focus-within:border-blue-300 focus-within:ring-4 focus-within:ring-blue-50">
         <Search size={16} className="shrink-0 text-slate-400" />
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search files by name" aria-label="Search files by name" className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
-        {search && <span className="text-xs tabular-nums text-slate-400">{visible.length} found</span>}
+        {search && <span role="status" className="text-xs tabular-nums text-slate-400">{visible.length} found</span>}
       </div>
 
       <section aria-label="Your files" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-100/70">
@@ -70,7 +70,7 @@ export function Files() {
                 <p className="mt-1 truncate text-xs text-slate-400">{file.type} <span aria-hidden="true">·</span> {file.size}</p>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
-                {file.url && <button type="button" onClick={() => window.open(file.url)} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">Preview</button>}
+                {file.url && <button type="button" onClick={() => window.open(file.url)} aria-label={`Preview ${file.name}`} className="h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">Preview</button>}
                 <button type="button" onClick={() => setFiles((current) => current.filter((item) => item.id !== file.id))} className="grid h-9 w-9 place-items-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100" aria-label={`Delete ${file.name}`}><Trash2 size={15} /></button>
               </div>
             </div>

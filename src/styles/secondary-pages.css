@@ -797,3 +797,99 @@ html[data-theme="dark"] .alad-assistant .alad-chat-composer-surface>div:last-chi
 @media(prefers-reduced-motion:reduce){
   .alad-assistant .alad-chat-composer-surface.is-generating{animation:none;border-color:#4d7de8;box-shadow:0 0 0 4px rgba(76,117,224,.16),0 0 18px rgba(76,117,224,.2)}
 }
+
+
+/* One border owner per field: composite controls glow on the outer shell only. */
+.alad-workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),textarea,select):focus{
+  outline:0;
+  box-shadow:none;
+}
+/* Search/composer shells own the visible border and focus glow. Their inner
+   editable controls stay visually quiet to prevent nested/double borders. */
+.alad-workspace :is(
+  .alad-page-search,
+  .alad-notes-search-field,
+  .alad-task-composer,
+  .alad-chat-history-search,
+  .alad-chat-composer-surface,
+  .alad-topbar .relative>div.flex
+) :is(input,textarea,select){
+  min-height:0;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.alad-workspace :is(
+  .alad-page-search,
+  .alad-notes-search-field,
+  .alad-task-composer,
+  .alad-chat-history-search,
+  .alad-chat-composer-surface,
+  .alad-topbar .relative>div.flex
+){
+  border:1px solid var(--alad-control-border,#dfe6f0);
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+.alad-workspace :is(
+  .alad-page-search,
+  .alad-notes-search-field,
+  .alad-task-composer,
+  .alad-chat-history-search,
+  .alad-chat-composer-surface,
+  .alad-topbar .relative>div.flex
+):focus-within{
+  border-color:#91a9ed;
+  box-shadow:0 0 0 4px rgba(71,117,223,.12);
+}
+/* Standalone fields keep their own border and radius, but never add an
+   independent glow that competes with a surrounding card or form surface. */
+.alad-workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),textarea,select):focus-visible{
+  outline:0;
+  box-shadow:none;
+}
+.alad-workspace .alad-notes-editor textarea[aria-label="Note content"]:focus{
+  border-color:#cbd8f5;
+  box-shadow:none;
+}
+.alad-workspace .alad-notes-editor input[aria-label="Note title"]:focus{
+  border-color:#dce6fb;
+  box-shadow:none;
+}
+html[data-theme="dark"] .alad-workspace :is(
+  .alad-page-search,
+  .alad-notes-search-field,
+  .alad-task-composer,
+  .alad-chat-history-search,
+  .alad-chat-composer-surface,
+  .alad-topbar .relative>div.flex
+){
+  border-color:#34445c;
+  background-color:#1a293e;
+}
+html[data-theme="dark"] .alad-workspace :is(
+  .alad-page-search,
+  .alad-notes-search-field,
+  .alad-task-composer,
+  .alad-chat-history-search,
+  .alad-chat-composer-surface,
+  .alad-topbar .relative>div.flex
+):focus-within{
+  border-color:#7897e8;
+  box-shadow:0 0 0 4px rgba(103,139,230,.17);
+}
+html[data-theme="dark"] .alad-workspace :is(
+  .alad-page-search,
+  .alad-notes-search-field,
+  .alad-task-composer,
+  .alad-chat-history-search,
+  .alad-chat-composer-surface,
+  .alad-topbar .relative>div.flex
+) :is(input,textarea,select){
+  background:transparent!important;
+  box-shadow:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .alad-workspace :is(.alad-page-search,.alad-notes-search-field,.alad-task-composer,.alad-chat-history-search,.alad-chat-composer-surface,.alad-topbar .relative>div.flex){transition:none}
+}

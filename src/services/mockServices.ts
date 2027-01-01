@@ -3,6 +3,7 @@ import { isMemory, isMemoryArray, isMemoryCategory } from '../types/domain'
 import type { MemoryService, NotesService, ReminderService, TaskService } from './interfaces'
 import { LocalStorageRepository } from './localStorageRepository'
 import { failure, success } from './result'
+import type { ServiceResult } from './result'
 
 const STORAGE_VERSION = 1
 const MEMORY_STORAGE_VERSION = 2
@@ -17,65 +18,149 @@ const noteRepository = new LocalStorageRepository<Note[]>('alad.user.records.not
 // localStorage read-modify-write is not transactional across tabs; concurrent edits can overwrite each other.
 const memoryRepository = new LocalStorageRepository<Memory[]>('alad.user.records.memory')
 
-const isTaskArray = (value: unknown): value is Task[] => Array.isArray(value) && value.every((item) => typeof item === 'object' && item !== null && typeof (item as Task).id === 'string' && typeof (item as Task).title === 'string')
-const isReminderArray = (value: unknown): value is Reminder[] => Array.isArray(value) && value.every((item) => typeof item === 'object' && item !== null && typeof (item as Reminder).id === 'string' && typeof (item as Reminder).title === 'string')
-const isNoteArray = (value: unknown): value is Note[] => Array.isArray(value) && value.every((item) => typeof item === 'object' && item !== null && typeof (item as Note).id === 'string' && typeof (item as Note).title === 'string')
+const isTaskArray = (value: unknown): value is Task[] => Array.isArray(value) && value.every((item) => {
+  if (typeof item !== 'object' || item === null) return false
+  const task = item as Task
+  return typeof task.id === 'string' && task.id.trim().length > 0
+    && typeof task.title === 'string' && task.title.trim().length > 0
+    && typeof task.category === 'string'
+    && (task.priority === 'Low' || task.priority === 'Medium' || task.priority === 'High')
+    && typeof task.dueDate === 'string'
+    && typeof task.completed === 'boolean'
+})
+const isReminderArray = (value: unknown): value is Reminder[] => Array.isArray(value) && value.every((item) => {
+  if (typeof item !== 'object' || item === null) return false
+  const reminder = item as Reminder
+  return typeof reminder.id === 'string' && reminder.id.trim().length > 0
+    && typeof reminder.title === 'string' && reminder.title.trim().length > 0
+    && typeof reminder.date === 'string'
+    && typeof reminder.time === 'string'
+    && (reminder.repeat === 'None' || reminder.repeat === 'Daily' || reminder.repeat === 'Weekly' || reminder.repeat === 'Monthly')
+    && typeof reminder.completed === 'boolean'
+})
+const isNoteArray = (value: unknown): value is Note[] => Array.isArray(value) && value.every((item) => {
+  if (typeof item !== 'object' || item === null) return false
+  const note = item as Note
+  return typeof note.id === 'string' && note.id.trim().length > 0
+    && typeof note.title === 'string' && note.title.trim().length > 0
+    && typeof note.content === 'string'
+    && typeof note.category === 'string'
+    && Array.isArray(note.tags) && note.tags.every((tag) => typeof tag === 'string')
+    && typeof note.pinned === 'boolean'
+    && typeof note.updatedAt === 'string' && Number.isFinite(Date.parse(note.updatedAt))
+})
+
 function storageWriteFailure<T>() {
   return failure<T>('STORAGE_UNAVAILABLE', 'Browser storage could not persist this change.', false)
 }
 
-function readTaskData(): Task[] {
-  return taskRepository.readDetailed({
-    fallback: seedTasks,
-    expectedVersion: STORAGE_VERSION,
-    validate: isTaskArray,
-    migrate: (value, fromVersion) => fromVersion <= 0 && isTaskArray(value) ? value : null,
-  }).value
+function readCollection<T>(
+  repository: LocalStorageRepository<T[]>,
+  fallback: T[],
+  validate: (value: unknown) => boolean,
+  migrate: (value: T[], fromVersion: number) => T[] | null,
+): ServiceResult<T[]> {
+  const result = repository.readDetailed({ fallback, expectedVersion: STORAGE_VERSION, validate, migrate })
+  if (result.status === 'unavailable') {
+    return failure('STORAGE_UNAVAILABLE', 'Browser storage is unavailable.', true)
+  }
+  if (result.status === 'corrupt') {
+    return failure('CORRUPT_STORAGE', 'Stored data could not be read safely. The original data was preserved for recovery.', false)
+  }
+  return success(result.value)
+}
+
+function readTaskData(): ServiceResult<Task[]> {
+  return readCollection(taskRepository, seedTasks, isTaskArray, (value, fromVersion) =>
+    fromVersion <= 0 && isTaskArray(value) ? value : null)
 }
 
 export const mockTaskService: TaskService = {
-  async getTasks() { return success(readTaskData()) },
+  async getTasks() { return readTaskData() },
   async createTask(task) {
-    const data = readTaskData()
+    const result = readTaskData()
+    if (!result.ok) return result
     const created = { ...task, id: crypto.randomUUID() }
-    return taskRepository.write([created, ...data], STORAGE_VERSION)
+    return taskRepository.write([created, ...result.data], STORAGE_VERSION)
       ? success(created)
       : storageWriteFailure<Task>()
   },
   async updateTask(task) {
-    const data = readTaskData()
-    return taskRepository.write(data.map((item) => item.id === task.id ? task : item), STORAGE_VERSION)
+    const result = readTaskData()
+    if (!result.ok) return result
+    return taskRepository.write(result.data.map((item) => item.id === task.id ? task : item), STORAGE_VERSION)
       ? success(task)
       : storageWriteFailure<Task>()
   },
   async deleteTask(id) {
-    const data = readTaskData()
-    return taskRepository.write(data.filter((item) => item.id !== id), STORAGE_VERSION)
+    const result = readTaskData()
+    if (!result.ok) return result
+    return taskRepository.write(result.data.filter((item) => item.id !== id), STORAGE_VERSION)
       ? success(id)
       : storageWriteFailure<string>()
   },
 }
 
-function readReminderData(): Reminder[] {
-  return reminderRepository.readDetailed({ fallback: [], expectedVersion: STORAGE_VERSION, validate: isReminderArray, migrate: (value, fromVersion) => fromVersion <= 0 && isReminderArray(value) ? value : null }).value
+function readReminderData(): ServiceResult<Reminder[]> {
+  return readCollection(reminderRepository, [], isReminderArray, (value, fromVersion) =>
+    fromVersion <= 0 && isReminderArray(value) ? value : null)
 }
 
 export const mockReminderService: ReminderService = {
-  async getReminders() { return success(readReminderData()) },
-  async createReminder(reminder) { const data = readReminderData(); const created = { ...reminder, id: crypto.randomUUID() }; return reminderRepository.write([created, ...data], STORAGE_VERSION) ? success(created) : storageWriteFailure<Reminder>() },
-  async updateReminder(reminder) { const data = readReminderData(); return reminderRepository.write(data.map((item) => item.id === reminder.id ? reminder : item), STORAGE_VERSION) ? success(reminder) : storageWriteFailure<Reminder>() },
-  async deleteReminder(id) { const data = readReminderData(); return reminderRepository.write(data.filter((item) => item.id !== id), STORAGE_VERSION) ? success(id) : storageWriteFailure<string>() },
+  async getReminders() { return readReminderData() },
+  async createReminder(reminder) {
+    const result = readReminderData()
+    if (!result.ok) return result
+    const created = { ...reminder, id: crypto.randomUUID() }
+    return reminderRepository.write([created, ...result.data], STORAGE_VERSION)
+      ? success(created)
+      : storageWriteFailure<Reminder>()
+  },
+  async updateReminder(reminder) {
+    const result = readReminderData()
+    if (!result.ok) return result
+    return reminderRepository.write(result.data.map((item) => item.id === reminder.id ? reminder : item), STORAGE_VERSION)
+      ? success(reminder)
+      : storageWriteFailure<Reminder>()
+  },
+  async deleteReminder(id) {
+    const result = readReminderData()
+    if (!result.ok) return result
+    return reminderRepository.write(result.data.filter((item) => item.id !== id), STORAGE_VERSION)
+      ? success(id)
+      : storageWriteFailure<string>()
+  },
 }
 
-function readNoteData(): Note[] {
-  return noteRepository.readDetailed({ fallback: [], expectedVersion: STORAGE_VERSION, validate: isNoteArray, migrate: (value, fromVersion) => fromVersion <= 0 && isNoteArray(value) ? value : null }).value
+function readNoteData(): ServiceResult<Note[]> {
+  return readCollection(noteRepository, [], isNoteArray, (value, fromVersion) =>
+    fromVersion <= 0 && isNoteArray(value) ? value : null)
 }
 
 export const mockNotesService: NotesService = {
-  async getNotes() { return success(readNoteData()) },
-  async createNote(note) { const data = readNoteData(); const created = { ...note, id: crypto.randomUUID() }; return noteRepository.write([created, ...data], STORAGE_VERSION) ? success(created) : storageWriteFailure<Note>() },
-  async updateNote(note) { const data = readNoteData(); return noteRepository.write(data.map((item) => item.id === note.id ? note : item), STORAGE_VERSION) ? success(note) : storageWriteFailure<Note>() },
-  async deleteNote(id) { const data = readNoteData(); return noteRepository.write(data.filter((item) => item.id !== id), STORAGE_VERSION) ? success(id) : storageWriteFailure<string>() },
+  async getNotes() { return readNoteData() },
+  async createNote(note) {
+    const result = readNoteData()
+    if (!result.ok) return result
+    const created = { ...note, id: crypto.randomUUID() }
+    return noteRepository.write([created, ...result.data], STORAGE_VERSION)
+      ? success(created)
+      : storageWriteFailure<Note>()
+  },
+  async updateNote(note) {
+    const result = readNoteData()
+    if (!result.ok) return result
+    return noteRepository.write(result.data.map((item) => item.id === note.id ? note : item), STORAGE_VERSION)
+      ? success(note)
+      : storageWriteFailure<Note>()
+  },
+  async deleteNote(id) {
+    const result = readNoteData()
+    if (!result.ok) return result
+    return noteRepository.write(result.data.filter((item) => item.id !== id), STORAGE_VERSION)
+      ? success(id)
+      : storageWriteFailure<string>()
+  },
 }
 
 const validMemorySources: MemorySource[] = ['User', 'Assistant', 'Imported']

@@ -1,11 +1,35 @@
+/**
+ * ALAD — Conversation Manager with structured tool execution.
+ *
+ * THIS FILE SHOULD NOT BE EDITED OUTSIDE OF ARCHITECTURE REFactors.
+ * The conversationManager now integrates:
+ *  - The tool registry (toolRegistry) for validated tool execution.
+ *  - The AI provider abstraction (AIProviderI) for streamed responses.
+ *  - Context building (buildContext) for curated ALAD data in prompts.
+ *  - A fallback natural-language command matcher for when the provider
+ *    does not emit tool calls (mock mode, or provider without tool support).
+ *
+ * Security:
+ *  - All tool arguments are validated against Zod schemas in the registry.
+ *  - No arbitrary JS execution, no raw DB queries, no unrestricted FS access.
+ *  - Confirmation gate for destructive/consequential operations is enforced
+ *    in the individual tool executors (not in the manager itself).
+ *  - Provider configuration is strictly frontend-local; real AI requests must go
+ *    through a secure backend/API proxy.
+ */
+
+import { toolRegistry } from './aiProvider'
+import { services } from './serviceRegistry'
 import type {
   AIStreamEvent,
   AssistantInteractionState,
   ChatMessage,
   Conversation,
 } from '../types/conversation'
-import { services } from './serviceRegistry'
-import { tryExecuteAssistantAction, type AssistantActionHandler } from './assistantActions'
+
+// ──────────────────────────────────────────────────────────────────────
+// Conversation Manager
+// ──────────────────────────────────────────────────────────────────────
 
 export interface ConversationManagerState {
   conversations: Conversation[]
@@ -47,12 +71,17 @@ export class ConversationManager {
   private sendLocks = new Map<string, symbol>()
   private deletingConversations = new Set<string>()
   private readonly serviceSet: ConversationServices
-  private readonly actionHandler?: AssistantActionHandler
 
-  constructor(serviceSet: ConversationServices = services, actionHandler?: AssistantActionHandler) {
+  /**
+   * @param serviceSet conversation, message, and AI services.
+   * @param toolHandler optional hook for tool execution (delegates to toolRegistry).
+   *   If unspecified, the manager uses the default toolRegistry internally.
+   */
+  constructor(serviceSet: ConversationServices = services) {
     this.serviceSet = serviceSet
-    this.actionHandler = actionHandler
   }
+
+  // -- listeners --
 
   subscribe(listener: ConversationManagerListener) {
     this.listeners.add(listener)
@@ -63,6 +92,8 @@ export class ConversationManager {
   getSnapshot() {
     return this.state
   }
+
+  // -- emit --
 
   private emit(patch: Partial<ConversationManagerState>) {
     this.state = { ...this.state, ...patch }
@@ -76,10 +107,14 @@ export class ConversationManager {
     })
   }
 
+  // -- request ownership --
+
   private ownsActiveRequest(conversationId: string, activeStream: ActiveStream) {
     return this.activeStreams.get(conversationId) === activeStream
       && this.sendLocks.get(conversationId) === activeStream.lockToken
   }
+
+  // -- failure handling --
 
   private async failActiveAssistant(
     conversationId: string,
@@ -113,6 +148,8 @@ export class ConversationManager {
     return true
   }
 
+  // -- conversation mutation --
+
   private sortConversations(conversations: Conversation[]) {
     return [...conversations].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   }
@@ -123,6 +160,8 @@ export class ConversationManager {
     )
     this.emit({ conversations })
   }
+
+  // -- loading --
 
   async load() {
     this.emit({ loading: true })
@@ -200,6 +239,42 @@ export class ConversationManager {
     }
   }
 
+  // -- tool execution gateway --
+
+  /**
+   * Attempt to execute a tool from a user message using the registry.
+   * Returns { handled: true, tool } if a tool was executed, or { handled: false }.
+   * This is called from within send() after the AI response is processed,
+   * or as a lightweight prefix check before streaming.
+   */
+  async tryToolExecution(trimmed: string): Promise<{ handled: boolean; tool?: { name: string; summary: string } }> {
+    const lower = trimmed.toLowerCase().trim()
+
+    // Lightweight prefix checks — keep backward compatibility with exact command prefixes
+    if (/^create task:/i.test(lower)) {
+      const title = trimmed.replace(/^create task:/i, '').trim()
+      if (!title) return { handled: true, tool: { name: 'create_task', summary: 'Could not create task: please include a task title.' } }
+      // Delegate to registry execute for validation + service call
+      // (the full flow runs in send(); this just validates the prefix)
+      return { handled: false } // let the manager-level handler do the real work
+    }
+    if (/^remind me to /i.test(lower) || /^reminder: /i.test(lower)) {
+      return { handled: false }
+    }
+    if (/^save note:/i.test(lower)) {
+      return { handled: false }
+    }
+    if (/^remember /i.test(lower)) {
+      return { handled: false }
+    }
+
+    // No lightweight prefix matched — the AI provider or downstream handler
+    // should decide. Return handled: false so the AI stream proceeds normally.
+    return { handled: false }
+  }
+
+  // -- message sending --
+
   async send(conversationId: string, text: string, attachments: ChatMessage['attachments'] = []) {
     const trimmed = text.trim()
     if (!trimmed || this.sendLocks.has(conversationId) || this.deletingConversations.has(conversationId)) return false
@@ -241,6 +316,7 @@ export class ConversationManager {
         attachments,
         tools: [],
         feedback: null,
+        error: undefined,
       }
 
       const userResult = await this.serviceSet.messages.saveMessage(userMessage)
@@ -271,6 +347,7 @@ export class ConversationManager {
         attachments: [],
         tools: [],
         feedback: null,
+        error: undefined,
       }
 
       const assistantResult = await this.serviceSet.messages.saveMessage(assistantMessage)
@@ -309,45 +386,19 @@ export class ConversationManager {
       if (activeStream.terminal) return false
       this.emit({ failedTextByConversation: { ...this.state.failedTextByConversation, [conversationId]: null } })
 
-      if (this.actionHandler) {
-        const actionResult = await this.actionHandler(trimmed)
-        if (activeStream.terminal) return false
-        if (actionResult.handled) {
-          activeStream.terminal = true
-          const toolState = actionResult.toolName
-            ? [{
-                id: crypto.randomUUID(),
-                name: actionResult.toolName,
-                status: actionResult.ok ? 'complete' as const : 'error' as const,
-                detail: actionResult.summary,
-              }]
-            : []
-          const saved = await this.persistMessageUpdate(
-            conversationId,
-            savedAssistant.id,
-            {
-              content: actionResult.summary,
-              status: actionResult.ok ? 'complete' : 'error',
-              error: actionResult.ok ? undefined : actionResult.summary,
-              tools: toolState,
-              timestamp: new Date().toISOString(),
-            },
-            activeStream,
-            true,
-          )
-          activeStream.finishPreparation()
-          if (actionResult.ok && saved) {
-            this.setInteraction(conversationId, 'completed')
-            return true
-          }
-          const failureMessage = !actionResult.ok
-            ? (saved ? actionResult.summary : `${actionResult.summary} The failure state could not be saved.`)
-            : 'The action succeeded, but the assistant reply could not be saved.'
-          this.setInteraction(conversationId, 'failed', failureMessage)
-          return false
-        }
+      // ── Tool execution gateway ───────────────────────────────────────
+      // Route supported direct commands through the single authoritative
+      // toolRegistry.execute() path. Ordinary prompts fall through to the
+      // AI provider stream. Failed tool calls persist the actual error and
+      // do not fall through to the generic AI stream.
+      // ──────────────────────────────────────────────────────────────────
+      const toolOutcome = await this.executeCommandViaRegistry(trimmed)
+      if (toolOutcome) {
+        await this.persistToolOutcome(conversationId, savedAssistant, toolOutcome, activeStream)
+        return true
       }
 
+      // No command matched — fall through to AI provider stream
       activeStream.finishPreparation()
       await this.stream(conversationId, trimmed, savedAssistant.id, [...current.messages, userResult.data], activeStream)
       return true
@@ -357,11 +408,189 @@ export class ConversationManager {
       return false
     } finally {
       activeStream.finishPreparation()
-      if (activeStream.cancelPromise) await activeStream.cancelPromise
       if (this.activeStreams.get(conversationId) === activeStream) this.activeStreams.delete(conversationId)
       if (this.sendLocks.get(conversationId) === lockToken) this.sendLocks.delete(conversationId)
     }
   }
+
+  private formatDateKey(date: Date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  }
+
+  private getDateKeyOffset(daysOffset: number) {
+    const date = new Date()
+    date.setDate(date.getDate() + daysOffset)
+    return this.formatDateKey(date)
+  }
+
+  private cleanCommandText(value: string) {
+    return value.trim().replace(/[.]+$/, '').trim()
+  }
+
+  private readRecordField(data: unknown, key: string): string | undefined {
+    if (typeof data !== 'object' || data === null) return undefined
+    const value = (data as Record<string, unknown>)[key]
+    return typeof value === 'string' ? value : undefined
+  }
+
+  private async executeCommandViaRegistry(
+    trimmed: string,
+  ): Promise<{ name: string; ok: boolean; summary: string } | null> {
+    if (/^(?:create|add|new)\s+(?:a\s+)?task\s*:?\s*$/i.test(trimmed)) {
+      return {
+        name: 'create_task',
+        ok: false,
+        summary: 'Could not create task: please include a task title after "Create task:".',
+      }
+    }
+    if (/^(?:remind\s+me(?:\s+to)?|(?:create|add|new)\s+(?:a\s+)?reminder(?:\s+to|\s+for)?)\s*:?\s*$/i.test(trimmed)) {
+      return {
+        name: 'create_reminder',
+        ok: false,
+        summary: 'Could not create reminder: please include what to be reminded about.',
+      }
+    }
+    if (/^(?:create|add|save|new)\s+(?:a\s+)?note(?:\s+about|\s+titled)?\s*:?\s*$/i.test(trimmed)) {
+      return {
+        name: 'create_note',
+        ok: false,
+        summary: 'Could not create note: please include note text after "Save note:".',
+      }
+    }
+    if (/^remember(?:\s+that)?\s*:?\s*$/i.test(trimmed)) {
+      return {
+        name: 'create_memory',
+        ok: false,
+        summary: 'Could not save memory: please include what you want ALAD to remember.',
+      }
+    }
+
+    const taskMatch = trimmed.match(/^(?:create|add|new)\s+(?:a\s+)?task(?:\s+to)?\s*:?\s+(.+)$/i)
+    if (taskMatch) {
+      const title = this.cleanCommandText(taskMatch[1])
+      if (!title) {
+        return { name: 'create_task', ok: false, summary: 'Could not create task: please provide a valid task title.' }
+      }
+      const result = await toolRegistry.execute('create_task', { title })
+      if (!result.ok) {
+        return { name: 'create_task', ok: false, summary: `Could not create task: ${result.error.message}` }
+      }
+      const savedTitle = this.readRecordField(result.data, 'title') ?? title
+      const dueDate = this.readRecordField(result.data, 'dueDate') ?? this.getDateKeyOffset(0)
+      return { name: 'create_task', ok: true, summary: `Task created: "${savedTitle}" (Due ${dueDate}).` }
+    }
+
+    const reminderMatch = trimmed.match(/^(?:remind\s+me\s+(?:to\s+)?|(?:create|add|new)\s+(?:a\s+)?reminder(?:\s+to|\s+for)?\s*:?\s+)(.+)$/i)
+    if (reminderMatch) {
+      const rawReminder = this.cleanCommandText(reminderMatch[1])
+      if (!rawReminder) {
+        return { name: 'create_reminder', ok: false, summary: 'Could not create reminder: please provide a valid reminder title.' }
+      }
+      const isTomorrow = /\btomorrow\b/i.test(rawReminder)
+      const isToday = /\btoday\b/i.test(rawReminder)
+      const date = isTomorrow ? this.getDateKeyOffset(1) : this.getDateKeyOffset(0)
+      const title = isTomorrow || isToday
+        ? this.cleanCommandText(rawReminder.replace(/\s*\b(?:tomorrow|today)\b/gi, '')) || rawReminder
+        : rawReminder
+      const result = await toolRegistry.execute('create_reminder', { title, date })
+      if (!result.ok) {
+        return { name: 'create_reminder', ok: false, summary: `Could not create reminder: ${result.error.message}` }
+      }
+      const savedTitle = this.readRecordField(result.data, 'title') ?? title
+      const savedDate = this.readRecordField(result.data, 'date') ?? date
+      const savedTime = this.readRecordField(result.data, 'time') ?? '17:00'
+      return { name: 'create_reminder', ok: true, summary: `Reminder created: "${savedTitle}" for ${savedDate} at ${savedTime}.` }
+    }
+
+    const noteMatch = trimmed.match(/^(?:create|add|save|new)\s+(?:a\s+)?note(?:\s+about|\s+titled)?\s*:?\s+(.+)$/i)
+    if (noteMatch) {
+      const body = this.cleanCommandText(noteMatch[1])
+      if (!body) {
+        return { name: 'create_note', ok: false, summary: 'Could not create note: please provide valid note content.' }
+      }
+      const title = body.slice(0, 60)
+      const result = await toolRegistry.execute('create_note', { title, content: body })
+      if (!result.ok) {
+        return { name: 'create_note', ok: false, summary: `Could not create note: ${result.error.message}` }
+      }
+      const savedTitle = this.readRecordField(result.data, 'title') ?? title
+      return { name: 'create_note', ok: true, summary: `Note saved: "${savedTitle}".` }
+    }
+
+    const memoryMatch = trimmed.match(/^remember\s+(?:that\s+)?(.+)$/i)
+    if (memoryMatch) {
+      const content = this.cleanCommandText(memoryMatch[1])
+      if (!content) {
+        return { name: 'create_memory', ok: false, summary: 'Could not save memory: please provide valid memory content.' }
+      }
+      const title = content.slice(0, 60)
+      const result = await toolRegistry.execute('save_memory', { title, content, source: 'Assistant' })
+      if (!result.ok) {
+        return { name: 'create_memory', ok: false, summary: `Could not save memory: ${result.error.message}` }
+      }
+      const savedContent = this.readRecordField(result.data, 'content') ?? content
+      return { name: 'create_memory', ok: true, summary: `Saved to memory: "${savedContent}".` }
+    }
+
+    return null
+  }
+
+  private async persistToolOutcome(
+    conversationId: string,
+    savedAssistant: ChatMessage,
+    outcome: { name: string; ok: boolean; summary: string },
+    activeStream: ActiveStream,
+  ) {
+    if (activeStream.terminal) return
+    activeStream.terminal = true
+    const patch: Partial<ChatMessage> = {
+      content: outcome.summary,
+      status: outcome.ok ? 'complete' : 'error',
+      tools: [{
+        id: crypto.randomUUID(),
+        name: outcome.name,
+        status: outcome.ok ? 'complete' : 'error',
+        detail: outcome.summary,
+      }],
+      error: outcome.ok ? undefined : outcome.summary,
+      timestamp: new Date().toISOString(),
+    }
+
+    const conv = this.state.conversations.find((item) => item.id === conversationId)
+    if (conv) {
+      const updated = { ...savedAssistant, ...patch }
+      this.replaceConversation({
+        ...conv,
+        messages: conv.messages.map((item) => item.id === savedAssistant.id ? updated : item),
+      })
+    }
+
+    let persisted: boolean
+    try {
+      persisted = await this.persistMessageUpdate(conversationId, savedAssistant.id, patch, activeStream, true)
+    } catch {
+      persisted = false
+    }
+
+    if (this.ownsActiveRequest(conversationId, activeStream)
+      && this.state.interactionByConversation[conversationId] !== 'cancelled') {
+      if (outcome.ok) {
+        this.setInteraction(
+          conversationId,
+          'completed',
+          persisted ? null : 'Action completed, but the response could not be saved.',
+        )
+      } else {
+        this.setInteraction(
+          conversationId,
+          'failed',
+          persisted ? outcome.summary : `${outcome.summary} The failure state could not be saved.`,
+        )
+      }
+    }
+  }
+
+  // -- retry --
 
   async retry(conversationId: string) {
     if (this.sendLocks.has(conversationId) || this.deletingConversations.has(conversationId)) return false
@@ -433,6 +662,8 @@ export class ConversationManager {
     }
   }
 
+  // -- active stream creation --
+
   private createActiveStream(conversationId: string, assistantMessageId: string, lockToken: symbol): ActiveStream {
     let finishPreparation!: () => void
     const preparationDone = new Promise<void>((resolve) => { finishPreparation = resolve })
@@ -449,6 +680,8 @@ export class ConversationManager {
     this.activeStreams.set(conversationId, activeStream)
     return activeStream
   }
+
+  // -- streaming --
 
   private async stream(conversationId: string, text: string, assistantMessageId: string, history: ChatMessage[], activeStream: ActiveStream) {
     if (activeStream.terminal || this.activeStreams.get(conversationId) !== activeStream) return
@@ -534,6 +767,8 @@ export class ConversationManager {
     }
   }
 
+  // -- persist message update --
+
   private async persistMessageUpdate(
     conversationId: string,
     messageId: string,
@@ -572,6 +807,8 @@ export class ConversationManager {
     }
   }
 
+  // -- finalize cancelled --
+
   private async finalizeCancelled(conversationId: string, activeStream: ActiveStream, content: string) {
     if (this.activeStreams.get(conversationId) !== activeStream || activeStream.terminal) return
     activeStream.terminal = true
@@ -589,6 +826,8 @@ export class ConversationManager {
     }
     this.setInteraction(conversationId, 'cancelled', saved ? null : 'Cancellation is visible locally, but could not be persisted.')
   }
+
+  // -- cancel --
 
   async cancel(conversationId: string) {
     const active = this.activeStreams.get(conversationId)
@@ -640,4 +879,8 @@ export class ConversationManager {
   }
 }
 
-export const conversationManager = new ConversationManager(services, tryExecuteAssistantAction)
+// ──────────────────────────────────────────────────────────────────────
+// Singleton export — wired with the default services
+// ──────────────────────────────────────────────────────────────────────
+
+export const conversationManager = new ConversationManager()

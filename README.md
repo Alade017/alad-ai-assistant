@@ -1,87 +1,90 @@
-<!--
-  ALAD — Your Personal Intelligence
-  Keep this README accurate as integrations move from mock to production.
--->
-
 <div align="center">
-  <img src="public/brand/alad-logo.png" alt="ALAD — Your Personal Intelligence" width="260" />
+  <img src="public/brand/alad-header-wordmark.png" alt="ALAD" width="280" />
 
   <h3>Your Personal Intelligence</h3>
-  <p>A focused workspace for thinking clearly, organising your day, and moving ideas into action.</p>
+  <p><strong>Think clearly. Move with purpose.</strong></p>
+  <p>A focused workspace for conversations, personal context, planning and everyday work.</p>
 
   <p>
-    <img src="https://img.shields.io/badge/status-in%20development-64748b?style=flat-square" alt="Project status: in development" />
-    <img src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white" alt="React 19" />
-    <img src="https://img.shields.io/badge/TypeScript-6-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
-    <img src="https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
-    <img src="https://img.shields.io/badge/license-not%20specified-lightgrey?style=flat-square" alt="License not specified" />
+    <a href="https://github.com/Alade017/alad-ai-assistant/actions/workflows/ci.yml">
+      <img src="https://github.com/Alade017/alad-ai-assistant/actions/workflows/ci.yml/badge.svg" alt="ALAD CI" />
+    </a>
+    <img src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" alt="React 19" />
+    <img src="https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white" alt="TypeScript 6" />
+    <img src="https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white" alt="Vite 8" />
+    <img src="https://img.shields.io/badge/status-in%20development-64748b" alt="In development" />
   </p>
 
   <p>
     <a href="#overview">Overview</a> ·
     <a href="#features">Features</a> ·
-    <a href="#getting-started">Get started</a> ·
-    <a href="#project-structure">Structure</a> ·
-    <a href="#development-status">Status</a>
+    <a href="#quick-start">Quick start</a> ·
+    <a href="#development">Development</a> ·
+    <a href="#current-limitations">Limitations</a>
   </p>
-
-  <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=500&size=17&pause=1800&color=64748B&center=true&vCenter=true&width=560&lines=Think+clearly.;Keep+your+work+in+one+place.;Turn+ideas+into+deliberate+action." alt="Think clearly. Keep your work in one place. Turn ideas into deliberate action." />
 </div>
 
 ---
 
 ## Overview
 
-**ALAD** is a personal intelligence workspace designed to bring everyday thinking and productivity into one calm, connected interface.
+**ALAD** is a personal intelligence workspace built to help people capture ideas, maintain useful context, organise everyday responsibilities and decide what to do next.
 
-Instead of scattering work across disconnected tools, ALAD brings conversations, tasks, reminders, notes, calendar events, files, and personal context into a single workspace. The product direction is intentionally focused: reduce friction, preserve useful context, and make the next action clearer.
+The application brings an AI-style assistant together with conversations, memory, tasks, reminders, notes, calendar events and files in one responsive interface. Its design prioritises clarity, continuity and deliberate action over a crowded productivity dashboard.
 
-> **Product principle:** Your personal intelligence should help you move from thought to action—not add another layer of noise.
+ALAD is currently an actively developed **frontend application and functional prototype**. The interface and local workflows are implemented, while production AI, authentication and backend integrations remain separate work.
 
 ## Features
 
-| Area | What it provides |
+| Workspace area | Current capabilities |
 | --- | --- |
-| **AI Assistant** | A chat workspace with streamed responses, conversation history, and message actions. |
-| **Conversations** | Review, search, rename, and manage saved conversations. |
-| **Memory** | A space to create, search, categorise, edit, and manage personal memory entries. |
-| **Dashboard** | A central overview of the workspace. |
-| **Tasks** | Create and manage tasks. |
-| **Reminders** | Organise reminders and follow-ups. |
-| **Notes** | Capture and maintain notes. |
+| **Assistant** | Chat interface, streamed mock responses, conversation history, message actions and direct productivity commands. |
+| **Assistant actions** | Create tasks, create reminders, save notes and save memory entries from supported natural-language command patterns. |
+| **Conversations** | Review, search, rename and delete conversation history. |
+| **Memory** | Create, search, categorise, edit and remove saved memory entries. |
+| **Dashboard** | Overview of the workspace and everyday activity. |
+| **Tasks** | Create, update, complete and delete tasks. |
+| **Reminders** | Create, update and manage reminders. |
+| **Notes** | Create, edit, search and delete notes. |
 | **Calendar** | View and manage calendar events. |
-| **Files** | Manage file metadata and local previews. |
-| **Developer Tools** | A dedicated area for developer-oriented utilities. |
-| **Settings** | Manage available workspace preferences. |
+| **Files** | Manage file metadata and local file previews. |
+| **Settings and account** | Review available workspace preferences and profile presentation. |
+| **Developer tools** | A dedicated workspace for developer-oriented utilities. |
 
-### Product experience
+### Assistant productivity commands
 
-- **Focused interface:** a light, minimal visual system with clear hierarchy.
-- **Responsive workspace:** navigation and page layouts designed to adapt across screen sizes.
-- **Motion with purpose:** Framer Motion is used for selected interface transitions and feedback—not constant decorative movement.
-- **Accessible foundations:** semantic controls, labels, and interaction feedback should remain part of every feature.
+The current assistant recognises explicit commands for four local actions:
+
+```text
+Create task: Finish the portfolio
+Remind me to attend the meeting tomorrow
+Save note: Ideas for the next release
+Remember that I prefer concise responses
+```
+
+These commands call ALAD's local service layer directly. Ordinary chat prompts use the current mock AI response service; they are not sent to a hosted language model.
 
 ## Technology
 
-| Layer | Tools |
+| Layer | Technology |
 | --- | --- |
-| UI | React 19, TypeScript |
-| Build | Vite 8 |
+| UI | React 19, TypeScript 6 |
+| Build and development | Vite 8 |
 | Routing | React Router |
 | Styling | Tailwind CSS 4 and CSS |
-| Motion | Framer Motion |
+| Animation | Framer Motion |
 | Icons | Lucide React |
 | Forms and validation | React Hook Form, Zod |
 | Client state | Zustand |
-| Testing | Vitest, Testing Library-compatible JSDOM setup |
+| Testing | Vitest, JSDOM |
 | Code quality | ESLint |
 
-## Getting started
+## Quick start
 
 ### Requirements
 
-- Node.js **24 or later** (use the version supported by the repository's CI configuration).
-- npm.
+- **Node.js 24**
+- **npm** (the version bundled with your Node.js installation is sufficient)
 
 ### 1. Clone the repository
 
@@ -93,114 +96,110 @@ cd alad-ai-assistant
 ### 2. Install dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
-### 3. Configure environment variables
-
-The app can run in its current mock-data mode without an API server.
-
-Create a `.env.local` file in the project root if you need to configure the API client:
-
-```env
-# Optional: base URL for the API client
-VITE_API_BASE_URL=
-
-# Mock data is enabled by default.
-# Set to false only when the corresponding real services are available.
-VITE_USE_MOCK_DATA=true
-```
-
-Do not put private API keys or secrets in `VITE_*` variables. Vite exposes these values to the browser bundle.
-
-### 4. Start the development server
+### 3. Start the development server
 
 ```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite in your terminal.
+Open the local URL printed by Vite.
 
-## Available scripts
+No API key or backend service is required to run the current prototype. The default assistant and application services use local/mock implementations.
+
+## Development
+
+### Available scripts
 
 | Command | Description |
 | --- | --- |
 | `npm run dev` | Start the Vite development server. |
-| `npm run build` | Run TypeScript project builds and create the production bundle. |
-| `npm run preview` | Preview the production build locally. |
-| `npm run lint` | Run ESLint across the project. |
+| `npm run build` | Run TypeScript project checks and create the production bundle in `dist/`. |
+| `npm run preview` | Serve the production build locally. |
+| `npm run lint` | Run ESLint across the repository. |
 | `npm test` | Run the Vitest test suite once. |
 
-Before submitting a change, run:
+### Run the full verification suite
+
+Before opening a pull request, run:
 
 ```bash
+npm run build
 npm run lint
 npm test
-npm run build
 ```
 
-## Project structure
+GitHub Actions runs the same checks on pushes to `main` and feature branches matching `feat/**`, and on pull requests targeting `main`. The workflow uses Node.js 24.
 
-The codebase is organised by application responsibility:
+### Project structure
 
 ```text
-src/
-├── components/
-│   ├── branding/       # ALAD logo and brand components
-│   └── layout/         # Workspace shell and navigation
-├── config/             # Runtime environment configuration
-├── data/               # Navigation and local UI data
-├── pages/              # Landing, workspace, and auth pages
-├── services/
-│   ├── adapters/       # Service adapter implementations
-│   ├── ai/             # AI service contract and implementation
-│   ├── conversationManager.ts
-│   ├── interfaces.ts   # Service contracts
-│   └── localStorageRepository.ts
-├── types/              # Shared domain and conversation types
-├── App.tsx             # Application routes
-└── main.tsx            # Application entry point
-
-public/
-└── brand/              # ALAD brand assets
+.
+├── public/
+│   └── brand/                 # ALAD logo and brand assets
+├── src/
+│   ├── components/
+│   │   ├── branding/          # Reusable ALAD logo components
+│   │   ├── layout/            # Workspace shell, navigation and page headers
+│   │   └── ui/                # Shared interface components
+│   ├── config/                # Frontend environment configuration
+│   ├── data/                  # Navigation and application data
+│   ├── pages/                 # Landing page and workspace screens
+│   ├── services/
+│   │   ├── adapters/          # Service adapters
+│   │   ├── ai/                # AI service contract and mock implementation
+│   │   ├── aiProvider.ts      # Provider-agnostic AI/tool architecture
+│   │   ├── assistantActions.ts
+│   │   ├── conversationManager.ts
+│   │   ├── interfaces.ts      # Service contracts
+│   │   └── localStorageRepository.ts
+│   ├── styles/                # Workspace and secondary-page styles
+│   ├── types/                 # Shared domain and conversation types
+│   ├── App.tsx                # Application routes
+│   └── main.tsx               # Application entry point
+├── .github/workflows/
+│   └── ci.yml                 # Build, lint and test workflow
+├── package.json
+└── vite.config.ts
 ```
 
-## Architecture notes
+## Architecture
 
-ALAD separates page components from service contracts so that UI features can use consistent interfaces while service implementations evolve.
+ALAD uses service interfaces to keep page components separate from the underlying data and communication implementations.
 
-- **Service interfaces** define contracts for authentication, profiles, conversations, messages, AI communication, tasks, reminders, notes, memory, calendar, files, and settings.
-- **Local storage repository** provides versioned storage envelopes, validation, migration handling, and preservation of corrupt records.
-- **Conversation manager** coordinates conversation state and message operations.
-- **Environment configuration** exposes the optional API base URL and mock-data switch.
+- **Service contracts** describe the interfaces used for authentication, profiles, conversations, messages, AI communication, tasks, reminders, notes, memory, calendar, files and settings.
+- **Service registry** provides the implementations currently used by the application.
+- **Conversation manager** coordinates conversation state, message persistence and assistant streaming.
+- **Assistant actions** recognise supported productivity commands and call the corresponding service methods.
+- **Tool architecture** includes typed tool definitions and Zod-based argument validation. Real model-driven tool calling still requires a secure backend integration.
+- **Local storage repository** stores versioned data envelopes, validates stored values, handles supported migrations and preserves corrupt records for recovery.
 
-This separation is intended to make future API integrations easier to introduce without coupling every page directly to transport or persistence details.
+## Current limitations
 
-## Development status
+The following boundaries are intentional and should be understood before treating ALAD as a production service:
 
-ALAD is under active development. The current repository includes a working frontend structure and local/mock service implementations, but not every screen represents a production-backed feature.
+- **No production AI provider is connected.** The active AI service is `MockAIService`, which returns deterministic development responses. The provider-agnostic architecture is groundwork, not proof of a live model integration.
+- **No secure backend is included.** The repository contains a frontend API client helper and service contracts, but the application services currently resolve to mock/local implementations.
+- **Authentication is not connected.** There is no production sign-in, sign-up, session management or account security flow.
+- **Data is local to the browser.** Local storage is not cloud synchronisation, a secure database or cross-device persistence. Clearing browser storage can remove locally stored application data.
+- **File handling is local/prototype-level.** File metadata and previews do not constitute a cloud file-storage service.
 
-**Important current limitations:**
-
-- The AI assistant currently uses a **mock response service**. It does not yet call a production AI model.
-- The sign-in and sign-up screens are UI flows only. Authentication is **not connected**; submitted credentials are not sent or stored.
-- The service interfaces and optional API configuration provide integration boundaries, but they do not mean a production backend is already deployed.
-- Do not treat local browser storage as cloud sync, secure account storage, or a cross-device database.
-
-These limitations are documented deliberately so that the README does not imply integrations that are not implemented.
+Do not put provider API keys, private credentials or secrets in `VITE_*` environment variables. Vite exposes client-side environment values in the browser bundle. Real AI-provider communication must be implemented behind a secure server-side API.
 
 ## Contributing
 
-1. Create a focused feature branch from the agreed base branch.
-2. Inspect the existing service contracts and related tests before changing behaviour.
-3. Keep changes scoped; avoid unrelated UI or architecture refactors.
-4. Add or update tests for changed behaviour.
-5. Run lint, tests, and the production build.
-6. Open a pull request with a concise summary, screenshots for visual changes, and the validation results.
+1. Start from the latest agreed base branch and create a focused feature branch.
+2. Inspect the relevant components, service contracts and tests before making changes.
+3. Keep changes scoped; avoid unrelated UI, service or architecture refactors.
+4. Add or update tests when behaviour changes.
+5. Run the build, lint and test commands.
+6. Open a pull request with a concise summary, screenshots for visual changes and the actual validation results.
 
 ## Brand
 
-ALAD's visual identity uses a geometric symbol and a blue-to-violet gradient, supported by a clean, light interface and restrained motion. Use the existing assets in `public/brand` rather than recreating or modifying the mark.
+Use the approved ALAD brand assets in `public/brand/`. The identity combines a geometric ALAD mark and wordmark with blue and violet accents. Preserve the supplied artwork and proportions; do not recreate the logo with CSS overlays or substitute unrelated marks.
 
 ---
 

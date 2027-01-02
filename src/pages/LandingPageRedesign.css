@@ -2719,13 +2719,13 @@
 
 
 
-/* Header and footer use the same native ALAD wordmark component. */
+
+/* Header wordmark uses the supplied ALAD artwork on a transparent navbar. */
 .alad-landing .lp-header-brand {
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  width: auto;
-  min-width: 0;
+  width: 136px;
   height: 44px;
   padding: 0;
   border: 0;
@@ -2738,8 +2738,16 @@
   transition: opacity 180ms ease, transform 120ms ease;
 }
 
+.alad-landing .lp-header-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 30px;
+  object-fit: contain;
+}
+
 .alad-landing .lp-header-brand:hover {
-  opacity: .78;
+  opacity: .8;
   background: transparent;
   box-shadow: none;
 }
@@ -2756,6 +2764,7 @@
 
 @media (max-width: 900px) {
   .alad-landing .lp-header-brand {
+    width: 122px;
     height: 42px;
   }
 
@@ -2765,6 +2774,10 @@
 }
 
 @media (max-width: 640px) {
+  .alad-landing .lp-header-brand {
+    width: 116px;
+  }
+
   .alad-landing .lp-header nav {
     top: 66px;
   }

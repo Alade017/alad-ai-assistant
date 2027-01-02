@@ -2717,55 +2717,77 @@
   .alad-landing .lp-header nav { top: 64px; }
 }
 
-/* ALAD wordmark interaction — scoped to the landing header brand link. */
+
+/* ALAD header wordmark: transparent presentation on the white navigation bar. */
 .alad-landing .lp-header-brand {
-  width: 128px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  width: 136px;
   height: 40px;
-  padding: 6px 11px;
-  border: 1px solid rgba(255, 255, 255, .08);
-  border-radius: 9px;
-  background: #202a49;
-  box-shadow: 0 2px 7px rgba(23, 33, 61, .08);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   transform: translateZ(0);
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    filter 180ms ease,
-    transform 120ms ease;
+  transition: transform 120ms ease;
 }
 
+/* The supplied header artwork is white. Recolour its lettering for the
+   white navbar, then restore the two brand dots as independent accents. */
 .alad-landing .lp-header-brand img {
-  transition: filter 180ms ease;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(0) saturate(100%);
+  transition: opacity 180ms ease;
 }
 
-.alad-landing .lp-header-brand:hover {
-  background: #253354;
-  border-color: rgba(137, 145, 255, .24);
-  box-shadow:
-    0 0 0 1px rgba(111, 119, 231, .10),
-    0 5px 16px rgba(79, 91, 190, .16);
+.alad-landing .lp-header-brand::before,
+.alad-landing .lp-header-brand::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 84%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.alad-landing .lp-header-brand::before {
+  left: 19.3%;
+  background: #087cf0;
+}
+
+.alad-landing .lp-header-brand::after {
+  left: 62.7%;
+  background: #8b4de8;
 }
 
 .alad-landing .lp-header-brand:hover img {
-  filter: brightness(1.08);
+  opacity: .76;
 }
 
 .alad-landing .lp-header-brand:active {
   transform: scale(.975);
-  box-shadow: 0 1px 4px rgba(23, 33, 61, .12);
 }
 
 .alad-landing .lp-header-brand:focus-visible {
-  outline: 3px solid #7379e8;
-  outline-offset: 4px;
-  box-shadow: 0 0 0 5px rgba(115, 121, 232, .16);
+  outline: 2px solid #7379e8;
+  outline-offset: 5px;
+  border-radius: 3px;
 }
 
 @media (max-width: 900px) {
   .alad-landing .lp-header-brand {
     width: 122px;
-    height: 39px;
+    height: 38px;
   }
 
   .alad-landing .lp-header nav {
@@ -2776,7 +2798,7 @@
 @media (max-width: 640px) {
   .alad-landing .lp-header-brand {
     width: 116px;
-    height: 38px;
+    height: 36px;
   }
 
   .alad-landing .lp-header nav {

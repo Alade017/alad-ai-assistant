@@ -2752,7 +2752,7 @@
   content: "";
   position: absolute;
   z-index: 1;
-  top: 54%;
+  top: 48%;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -2761,12 +2761,12 @@
 }
 
 .alad-landing .lp-header-brand::before {
-  left: 19.3%;
+  left: 29.5%;
   background: #087cf0;
 }
 
 .alad-landing .lp-header-brand::after {
-  left: 62.7%;
+  left: 65%;
   background: #8b4de8;
 }
 
